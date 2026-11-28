@@ -2,6 +2,7 @@
 retired ralph_mcp module; stdlib only, nothing runs at import."""
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -312,12 +313,32 @@ def ensure_workdir(project, prd, verify=None):
     return wd, True, None
 
 
+def _cfg(name, default=None):
+    """Try to load a value from the aistack-tuios ai_dev_config.py module; fall back to default on error."""
+    try:
+        p = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "aistack-tuios",
+            "ai_dev_config.py",
+        )
+        spec = importlib.util.spec_from_file_location("ai_dev_config", p)
+        if spec and spec.loader:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod.get(name, default)
+    except Exception:
+        pass
+    return default
+
+
 TAMER_LOCAL_URL = "http://127.0.0.1:3003/v1"
-TAMER_MINI_URL = os.environ.get(
-    "AISTACK_TAMER_MINI_URL", "http://macminim1.rollet.family:3003/v1"
+TAMER_MINI_URL = (
+    os.environ.get("AISTACK_TAMER_MINI_URL")
+    or _cfg("TAMER_MINI_URL", "http://macminim1.rollet.family:3003/v1")
 ).rstrip("/")
-TAMER_PUBLIC_URL = os.environ.get(
-    "AISTACK_LUMO_PUBLIC_URL", "https://llm.rollet.family/lumo/v1"
+TAMER_PUBLIC_URL = (
+    os.environ.get("AISTACK_LUMO_PUBLIC_URL")
+    or _cfg("LUMO_PUBLIC_URL", "https://llm.rollet.family/lumo/v1")
 ).rstrip("/")
 
 
@@ -345,9 +366,9 @@ def tamer_mini_key():
             "get",
             "LUMO_TAMER_API_KEY",
             "--project",
-            "FullHavocJosh",
+            _cfg("DOPPLER_PROJECT", "FullHavocJosh"),
             "--config",
-            "root_macmini",
+            _cfg("TAMER_CONFIG", "root_macmini"),
             "--plain",
         ],
         capture_output=True,

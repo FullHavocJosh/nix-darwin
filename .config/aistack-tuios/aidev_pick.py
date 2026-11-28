@@ -30,6 +30,11 @@ import time
 import tty
 import urllib.request
 
+try:
+    from ai_dev_config import get as _cfg
+except ImportError:  # helper not on sys.path, keep the literal
+    def _cfg(name, default=None, file="gateway.env"): return default
+
 HERE = os.path.dirname(os.path.realpath(__file__))
 AISTACK = os.path.expanduser(os.environ.get("AISTACK_DIR") or "~/.config/aistack")
 AI_HOME = os.path.expanduser(os.environ.get("AI_HOME") or "~/.ai")
@@ -41,7 +46,7 @@ GREEN, RED, YELLOW, DIM, RESET = "\x1b[32m", "\x1b[31m", "\x1b[33m", "\x1b[2m", 
 MARK = {"ok": f"{GREEN}✓{RESET}", "bad": f"{RED}✗{RESET}", "maybe": f"{YELLOW}?{RESET}",
         "wait": f"{DIM}…{RESET}"}
 
-GATEWAY_TIERS = os.environ.get("AISTACK_GATEWAY_URL") or "https://llm.rollet.family/auto/v1"
+GATEWAY_TIERS = os.environ.get("AISTACK_GATEWAY_URL") or _cfg("GATEWAY_URL", "https://llm.rollet.family/auto/v1")
 OPENROUTER_MODEL = os.environ.get("AI_OPENROUTER_MODEL") or "~anthropic/claude-sonnet-latest"
 # the gateway's build nodes (GET /auto/v1/tiers), shown in this order: id, device, GPU, model. The Mac mini is the plan
 # node, not a build node, so it has no pi row.

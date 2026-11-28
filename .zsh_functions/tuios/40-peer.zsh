@@ -4,8 +4,8 @@
 #   any other host prints nothing and returns 1
 _tuios_peer() {
   case "$(hostname -s)" in
-    MacBookM2Pro) echo "macmini havoc@macminim1.rollet.family" ;;
-    MacMiniM1) echo "macbookpro havoc@macbookm2pro.rollet.family" ;;
+    MacBookM2Pro) echo "macmini ${_AIDEV_CFG[host_macmini]:-havoc@macminim1.rollet.family}" ;;
+    MacMiniM1) echo "macbookpro ${_AIDEV_CFG[host_macbookpro]:-havoc@macbookm2pro.rollet.family}" ;;
     *) return 1 ;;
   esac
 }

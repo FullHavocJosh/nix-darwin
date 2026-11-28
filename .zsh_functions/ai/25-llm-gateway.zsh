@@ -16,7 +16,7 @@ function _llm_gateway_key() {
     elif command -v doppler >/dev/null; then
       dev="${LLM_DEVICE:-}"
       for name in ${dev:+LLM_KEY_${${(U)dev}//-/_}} LLM_PUBLIC_API_KEY; do
-        _LLM_GW_KEY=$(doppler secrets get "$name" --project FullHavocJosh --config root_hetzner-cluster --plain 2>/dev/null)
+        _LLM_GW_KEY=$(doppler secrets get "$name" --project "${_AIDEV_CFG[DOPPLER_PROJECT]:-FullHavocJosh}" --config "${_AIDEV_CFG[DOPPLER_CONFIG]:-root_hetzner-cluster}" --plain 2>/dev/null)
         [[ -n "$_LLM_GW_KEY" ]] && break
       done
     fi
@@ -28,7 +28,7 @@ function _llm_gateway_key() {
 # Healthy backends in dispatch order as TSV "device<TAB>model", or nothing. Reads the pool (all groups, so the older
 # build/review split works too). Prints nothing and returns 1 when the gateway, the key or the answer fails.
 function _llm_gateway_healthy_backends() {
-  local base="${AISTACK_GATEWAY_URL:-https://llm.rollet.family/auto/v1}" out
+  local base="${AISTACK_GATEWAY_URL:-${_AIDEV_CFG[GATEWAY_URL]:-https://llm.rollet.family/auto/v1}}" out
   _llm_gateway_key || return 1
   out=$(printf 'header = "Authorization: Bearer %s"\n' "$_LLM_GW_KEY" \
     | curl -s -m 3 -K - "${base}/tiers" 2>/dev/null \
@@ -41,7 +41,7 @@ function _llm_gateway_healthy_backends() {
 function _llm_gateway_review_base() {
   case "${AISTACK_REVIEW_GATEWAY:-on}" in off|0|no|false) return 1 ;; esac
   _llm_gateway_healthy_backends >/dev/null || return 1
-  print -r -- "${AISTACK_GATEWAY_URL:-https://llm.rollet.family/auto/v1}"
+  print -r -- "${AISTACK_GATEWAY_URL:-${_AIDEV_CFG[GATEWAY_URL]:-https://llm.rollet.family/auto/v1}}"
 }
 
 # What a review will run on, for gpa's display: "icon|short label|full label". Gateway: the first healthy node in
@@ -49,9 +49,12 @@ function _llm_gateway_review_base() {
 # otherwise the loopback llama-server. The label is decided by the same checks _run_aider_local makes.
 function _gpa_review_target() {
   local first dev model
+  local gw="${AISTACK_GATEWAY_URL:-${_AIDEV_CFG[GATEWAY_URL]:-https://llm.rollet.family/auto/v1}}"
+  # its own local: zsh expands a local's args before assigning, so gw must already be set
+  local gwhost="${${gw#*://}%%/*}"
   if [[ "${AISTACK_REVIEW_GATEWAY:-on}" != (off|0|no|false) ]] && first=$(_llm_gateway_healthy_backends 2>/dev/null); then
     first="${first%%$'\n'*}"; dev="${first%%$'\t'*}"; model="${first#*$'\t'}"
-    print -r -- "◈|$dev $model|llm.rollet.family auto-review | $dev $model"
+    print -r -- "◈|$dev $model|$gwhost auto-review | $dev $model"
   else
     print -r -- "⚪|$(_llamacpp_model_short)|llama.cpp | $(_llamacpp_model_short)"
   fi
