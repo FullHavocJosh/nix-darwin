@@ -46,9 +46,9 @@ _tuios_remote_space_ssh() {
   fi
   _tuios_attach "$s"
 }
-alias mmdev_ssh='_tuios_remote_space_ssh macmini havoc@macminim1.rollet.family ~'
-alias himmdev_ssh='_tuios_remote_space_ssh macmini-home-infrastructure havoc@macminim1.rollet.family ~/home-infrastructure'
-alias nxmmdev_ssh='_tuios_remote_space_ssh macmini-nix-darwin havoc@macminim1.rollet.family ~/nix-darwin'
+alias mmdev_ssh="_tuios_remote_space_ssh macmini ${_AIDEV_CFG[host_macmini]:-havoc@macminim1.rollet.family} ~"
+alias himmdev_ssh="_tuios_remote_space_ssh macmini-home-infrastructure ${_AIDEV_CFG[host_macmini]:-havoc@macminim1.rollet.family} ~/home-infrastructure"
+alias nxmmdev_ssh="_tuios_remote_space_ssh macmini-nix-darwin ${_AIDEV_CFG[host_macmini]:-havoc@macminim1.rollet.family} ~/nix-darwin"
 
 # The foreground program of the terminal $1 (a window's tty, from list-windows): the process ps marks "+".
 _tuios_fg() {

@@ -102,15 +102,15 @@ function _aistack_tier0() {
   _aistack_tamer_ok "http://127.0.0.1:3003/v1" "$key" && { echo lumo; return 0; }
   key="${AISTACK_TAMER_MINI_KEY:-}"
   if [[ -z "$key" ]] && command -v doppler >/dev/null; then
-    key=$(doppler secrets get LUMO_TAMER_API_KEY --project FullHavocJosh --config root_macmini --plain 2>/dev/null)
+    key=$(doppler secrets get LUMO_TAMER_API_KEY --project "${_AIDEV_CFG[DOPPLER_PROJECT]:-FullHavocJosh}" --config "${_AIDEV_CFG[TAMER_CONFIG]:-root_macmini}" --plain 2>/dev/null)
   fi
-  _aistack_tamer_ok "${AISTACK_TAMER_MINI_URL:-http://macminim1.rollet.family:3003/v1}" "$key" && { echo lumo; return 0; }
+  _aistack_tamer_ok "${AISTACK_TAMER_MINI_URL:-${_AIDEV_CFG[TAMER_MINI_URL]:-http://macminim1.rollet.family:3003/v1}}" "$key" && { echo lumo; return 0; }
   key="${AISTACK_LUMO_PUBLIC_KEY:-}"
   if [[ -z "$key" ]] && command -v doppler >/dev/null; then
-    key=$(doppler secrets get LUMO_PUBLIC_API_KEY --project FullHavocJosh --config root_hetzner-cluster --plain 2>/dev/null)
+    key=$(doppler secrets get LUMO_PUBLIC_API_KEY --project "${_AIDEV_CFG[DOPPLER_PROJECT]:-FullHavocJosh}" --config "${_AIDEV_CFG[DOPPLER_CONFIG]:-root_hetzner-cluster}" --plain 2>/dev/null)
   fi
   if [[ -n "$key" ]]; then
-    _aistack_tamer_ok "${AISTACK_LUMO_PUBLIC_URL:-https://lumo.rollet.family/v1}" "$key" && { echo lumo; return 0; }
+    _aistack_tamer_ok "${AISTACK_LUMO_PUBLIC_URL:-${_AIDEV_CFG[LUMO_PUBLIC_URL]:-https://lumo.rollet.family/v1}}" "$key" && { echo lumo; return 0; }
   fi
   echo local
 }

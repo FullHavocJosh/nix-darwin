@@ -3,6 +3,11 @@ import json
 import os
 import subprocess
 
+try:
+    from ai_dev_config import get as _cfg
+except ImportError:  # helper not on sys.path, keep the literal
+    def _cfg(name, default=None, file="gateway.env"): return default
+
 
 def claude_available(timeout: int = 20, runner: callable = subprocess.run) -> tuple[bool, str]:
     """
@@ -66,7 +71,7 @@ def is_local(planner):
     return planner == PLANNER_LOCAL
 
 
-GATEWAY_BASE = 'https://llm.rollet.family/auto'
+GATEWAY_BASE = _cfg('GATEWAY_BASE', 'https://llm.rollet.family/auto')
 PLAN_MIN_WINDOW = 49152  # a plan pane needs a window this large (the TrashCan serves 65536)
 
 

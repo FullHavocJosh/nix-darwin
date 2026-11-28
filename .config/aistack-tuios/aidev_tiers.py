@@ -8,6 +8,11 @@ import copy
 import json
 import os
 
+try:
+    from ai_dev_config import get as _cfg
+except ImportError:  # helper not on sys.path, keep the literal
+    def _cfg(name, default=None, file="gateway.env"): return default
+
 TIER_IDS = (
     "tier-0",
     "tier-1",
@@ -41,7 +46,7 @@ MAX_OUTPUT_TOKENS = {
     "tier-4": 8192,
 }
 
-_URL = "https://llm.rollet.family/auto/v1"  # the pool; a node-<id> model pins the request to one node
+_URL = _cfg('GATEWAY_URL', 'https://llm.rollet.family/auto/v1')  # the pool; a node-<id> model pins the request to one node
 
 
 def _node(n, label, ctx):

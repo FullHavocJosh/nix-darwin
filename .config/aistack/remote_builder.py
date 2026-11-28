@@ -21,6 +21,7 @@ With the off switch set and no explicit URL, configured() is False and nothing c
 """
 
 import atexit
+import importlib.util
 import json
 import os
 import shlex
@@ -29,6 +30,25 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+
+
+def _cfg(name, default=None):
+    """Try to load a value from the aistack-tuios ai_dev_config.py module; fall back to default on error."""
+    try:
+        p = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "aistack-tuios",
+            "ai_dev_config.py",
+        )
+        spec = importlib.util.spec_from_file_location("ai_dev_config", p)
+        if spec and spec.loader:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod.get(name, default)
+    except Exception:
+        pass
+    return default
+
 
 URL_ENV = "AIDEV_REMOTE_BUILDER_URL"  # an OpenAI base, such as http://HOST:8082/v1
 KEY_FILE_ENV = (
@@ -40,13 +60,13 @@ KEY_ENV = (
 GATEWAY_KEY_ENV = "AISTACK_GATEWAY_KEY"  # the gateway key exported by ~/.zshrc_envvars on hosts without Doppler
 OFF_ENV = "AIDEV_REMOTE_BUILDER"  # "off", "0", "no" or "false" disables the defaults
 MODEL_ENV = "AIDEV_REMOTE_BUILDER_MODEL"  # overrides DEFAULT_ALIAS
-DEFAULT_URL = (
-    "https://llm.rollet.family/v1"  # the server used when no URL is configured
-)
+DEFAULT_URL = _cfg(
+    "GATEWAY_V1_URL", "https://llm.rollet.family/v1"
+)  # the server used when no URL is configured
 DEFAULT_ALIAS = "qwen3-coder-30b"
 DEVICE_ENV = "LLM_DEVICE"  # the device name in the gateway key table, e.g. MACBOOK_M2PRO; picks LLM_KEY_<NAME>
 DEVICE_KEY_FILE = "~/.config/llm-gateway/key"  # default per-device key file (0600), read before Doppler
-TIERS_URL = "https://llm.rollet.family/auto/v1/tiers"
+TIERS_URL = _cfg("TIERS_URL", "https://llm.rollet.family/auto/v1/tiers")
 PROBE_TIMEOUT_S = 2.0
 MAX_TOKENS = 8192
 
@@ -131,9 +151,9 @@ def doppler_key():
                     "get",
                     name,
                     "--project",
-                    "FullHavocJosh",
+                    _cfg("DOPPLER_PROJECT", "FullHavocJosh"),
                     "--config",
-                    "root_hetzner-cluster",
+                    _cfg("DOPPLER_CONFIG", "root_hetzner-cluster"),
                     "--plain",
                 ],
                 capture_output=True,
