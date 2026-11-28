@@ -355,7 +355,7 @@ enabled = true
 position = "left"
 width = 39
 # Files as a tree that opens folders in place, capped at a fifth of the rail; agents get the most room.
-sections = "sessions,files"
+sections = "sessions:25,files:75"
 files_style = "tree"
 header_case = "lowercase"
 # No window count on session rows: every dev session has the same few windows.
