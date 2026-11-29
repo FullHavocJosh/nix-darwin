@@ -76,7 +76,7 @@
   "typescript"
   "tree"
   "tree-sitter"
-  "tuios" # the daily multiplexer (.zsh_functions/tuios/)
+  "tuios" # the daily multiplexer (ai-dev shell/tuios/)
   "typescript-language-server"
   "uv"
   "vscode-langservers-extracted"

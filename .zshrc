@@ -32,11 +32,13 @@ fi
 [ -f ~/.zshrc_os_macos ] && source ~/.zshrc_os_macos
 [ -f ~/.zshrc_personal ] && source ~/.zshrc_personal
 [ -f ~/.zshrc_work ] && source ~/.zshrc_work
-# Numbered files in each directory load in order; the tuios dir holds the test stack (dev_test, aidev_test, ai_test; RFC ~/.ai/rfcs/2026-10-25-aidev-tuios-test.md)
-for _zdir in ~/.zsh_shell ~/.zsh_aliases ~/.zsh_functions/ai ~/.zsh_functions/aws ~/.zsh_functions/git ~/.zsh_functions/tuios; do
+# ai-dev (private repo, default ~/ai-dev) holds the ai, git and tuios shell functions; shell/init.zsh loads them in order.
+for _zdir in ~/.zsh_shell ~/.zsh_aliases ~/.zsh_functions/aws; do
   for _zf in "$_zdir"/*.zsh(N); do source "$_zf"; done
 done
 unset _zdir _zf
+export AI_DEV_HOME="${AI_DEV_HOME:-$HOME/ai-dev}"
+if [ -f "$AI_DEV_HOME/shell/init.zsh" ]; then source "$AI_DEV_HOME/shell/init.zsh"; else print -u2 "warning: $AI_DEV_HOME/shell/init.zsh not found: ai, gpr, gpa and aidev commands are unavailable (run ~/ai-dev/install.sh)"; fi
 
 # File descriptor limits fix for AWS MCP servers
 [ -f ~/.zshrc_ulimit ] && source ~/.zshrc_ulimit

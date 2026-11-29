@@ -31,10 +31,10 @@ let
     fragments.file ./scripts/claude-settings-cleanup.sh { }
   );
 
-  # Advisor mode (.config/aistack/advisor_hook.py, on by default in every session): Claude reads, searches and reviews,
+  # Advisor mode (ai-dev hooks/advisor_hook.py, on by default in every session): Claude reads, searches and reviews,
   # and hands the user every change as a command or diff with an explanation, to run themselves as `! <command>`.
   #   - registers advisor_hook.py as a PreToolUse hook on every tool
-  #   - links the Advisor output style (.config/aistack/advisor-style.md) and selects it when no style is set
+  #   - links the Advisor output style (ai-dev hooks/advisor-style.md) and selects it when no style is set
   #   - links ~/.local/bin/advisor, the per-session switch: `! advisor off|on|status`
   # CLAUDE_ADVISOR=off claude starts a session without it. Silent when already in place.
   claudeAdvisorSetup = pkgs.writeShellScript "claude-advisor-setup" (

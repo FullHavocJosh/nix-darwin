@@ -19,3 +19,6 @@ homebrew\.mxcl\..*\.plist$
 LaunchDaemons$
 ^opencode\.json$
 ^\.aistack$
+# ai-dev's install.sh owns ~/.config/aistack and ~/.config/aistack-tuios; nix-darwin must not link them (only .config/aistack/rfcs stays in the repo, unstowed)
+^/\.config/aistack$
+^/\.config/aistack-tuios$
