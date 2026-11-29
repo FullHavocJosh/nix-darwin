@@ -51,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$HOME/.config/aistack/edit_router_hook.py\"",
+            "command": "python3 \"$HOME/ai-dev/hooks/edit_router_hook.py\"",
             "timeout": 10
           }
         ]
@@ -61,7 +61,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$HOME/.config/aistack/advisor_hook.py\"",
+            "command": "python3 \"$HOME/ai-dev/hooks/advisor_hook.py\"",
             "timeout": 10
           }
         ]

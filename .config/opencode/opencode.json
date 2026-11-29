@@ -258,7 +258,7 @@
     },
     "local-edit": {
       "type": "local",
-      "command": ["python3", "{env:HOME}/.config/aistack/local_edit_mcp.py"]
+      "command": ["python3", "{env:HOME}/ai-dev/mcp/local_edit_mcp.py"]
     },
     "mcp-stack-fullhavoc": {
       "type": "local",

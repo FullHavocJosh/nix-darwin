@@ -29,9 +29,9 @@ import urllib.request
 HERE = os.path.dirname(os.path.realpath(__file__))
 PROJECT = os.path.realpath(os.environ.get("AINFO_PROJECT") or os.getcwd())
 STATE_DIR = os.environ.get("AINFO_STATE_DIR") or os.path.join(os.path.expanduser(os.environ.get("AI_HOME") or "~/.ai"), "ainfo", "default")
-AISTACK_DIR = os.environ.get("AINFO_AISTACK_DIR") or os.path.expanduser(
-    "~/.config/aistack"
-)
+AI_DEV_ROOT = os.environ.get("AI_DEV_HOME") or os.path.expanduser("~/ai-dev")
+AIDEV_DIR = os.environ.get("AINFO_AIDEV_DIR") or os.path.join(AI_DEV_ROOT, "aidev")
+AI_MCP_DIR = os.path.join(AI_DEV_ROOT, "mcp")
 CLAUDE_BIN = os.environ.get("AINFO_CLAUDE_BIN", "claude")
 CLAUDE_MODEL = os.environ.get("AINFO_CLAUDE_MODEL") or os.environ.get(
     "AISTACK_CLAUDE_MODEL", "sonnet"
@@ -396,7 +396,7 @@ def split_contract(text):
 # ---- Lumo -------------------------------------------------------------------------------------------------------
 def load_lib():
     spec = importlib.util.spec_from_file_location(
-        "aidev_lib", os.path.join(AISTACK_DIR, "aidev_lib.py")
+        "aidev_lib", os.path.join(AIDEV_DIR, "aidev_lib.py")
     )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -421,7 +421,7 @@ def run_lumo(job, questions_text, st):
     try:
         endpoints = load_lib().tamer_endpoints()
     except Exception as e:  # noqa: BLE001
-        return "", f"cannot find the tamer helpers in {AISTACK_DIR} ({e})"
+        return "", f"cannot find the tamer helpers in {AIDEV_DIR} ({e})"
     for base, key in endpoints:
         log_event(job, "lumo", f"researching online via {base}")
         req = urllib.request.Request(
@@ -647,7 +647,7 @@ No JSON block at the end.
 
 
 def load_ai_home():
-    spec = importlib.util.spec_from_file_location("ai_home", os.path.join(AISTACK_DIR, "ai_home.py"))
+    spec = importlib.util.spec_from_file_location("ai_home", os.path.join(AI_MCP_DIR, "ai_home.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

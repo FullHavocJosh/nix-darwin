@@ -16,12 +16,13 @@
         esac
 
         if grep -q "\"$SERVER_NAME\"" "$HOME/.claude.json" 2>/dev/null; then
-          # Two registrations that can never work: a command whose __HOME__ placeholder was never substituted
-          # (ENOENT on a literal "__HOME__/..." path, seen on token-savior), and credential env values stored
-          # empty because ${VAR} was expanded by the activation shell, where those variables are not set. Drop
-          # them; they are registered again below with the ${VAR} placeholder stored literally.
-          if jq -e --arg s "$SERVER_NAME" '((.mcpServers[$s].command // "") | contains("__HOME__")) or ([.mcpServers[$s].env // {} | to_entries[] | select(.value == "")] | length > 0)' "$HOME/.claude.json" >/dev/null 2>&1; then
-            echo "  $SERVER_NAME was registered with an unsubstituted __HOME__ or empty env values; re-registering."
+          # Three registrations that can never work: a command whose __HOME__ placeholder was never substituted
+          # (ENOENT on a literal "__HOME__/..." path, seen on token-savior), credential env values stored empty
+          # because ${VAR} was expanded by the activation shell, where those variables are not set, and args
+          # naming a retired aistack compat path. Drop them; they are registered again below with the ${VAR}
+          # placeholder stored literally.
+          if jq -e --arg s "$SERVER_NAME" '((.mcpServers[$s].command // "") | contains("__HOME__")) or ([.mcpServers[$s].env // {} | to_entries[] | select(.value == "")] | length > 0) or ([.mcpServers[$s].args // [] | .[] | select(type == "string" and contains("/.config/aistack/"))] | length > 0)' "$HOME/.claude.json" >/dev/null 2>&1; then
+            echo "  $SERVER_NAME was registered with an unsubstituted __HOME__, empty env values, or a retired aistack compat path; re-registering."
             claude mcp remove --scope user "$SERVER_NAME" 2>/dev/null || true
           else
             echo "  $SERVER_NAME already registered, skipping."

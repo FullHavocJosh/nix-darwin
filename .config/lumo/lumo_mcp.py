@@ -19,7 +19,7 @@ import sys
 import time
 import urllib.request
 
-AISTACK_DIR = os.environ.get("AISTACK_DIR") or os.path.expanduser("~/.config/aistack")
+AIDEV_DIR = os.environ.get("AIDEV_DIR") or os.path.join(os.environ.get("AI_DEV_HOME") or os.path.expanduser("~/ai-dev"), "aidev")
 AINFO_DIR = os.environ.get("AINFO_DIR") or os.path.expanduser("~/.config/ainfo")
 TIMEOUT_S = int(os.environ.get("LUMO_MCP_TIMEOUT_S", "300"))
 REPLY_MAX = int(os.environ.get("LUMO_MCP_REPLY_CHARS", "12000"))
@@ -84,7 +84,7 @@ def lumo_search(a):
     context = str(a.get("context") or "").strip()
     try:
         redact = load("ainfo_mcp", AINFO_DIR).redact
-        endpoints = load("aidev_lib", AISTACK_DIR).tamer_endpoints()
+        endpoints = load("aidev_lib", AIDEV_DIR).tamer_endpoints()
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "error": f"cannot load the Lumo helpers ({type(e).__name__}: {e}); nothing was sent"}
     prompt = PROMPT.format(
