@@ -1,4 +1,4 @@
-// Advisor mode for OpenCode: the same policy as Claude Code's advisor mode (.config/aistack/advisor_hook.py).
+// Advisor mode for OpenCode: the same policy as Claude Code's advisor mode (ai-dev/hooks/advisor_hook.py).
 // OpenCode V2 plugin format: a default export { id, setup(ctx) } that registers hooks on ctx.
 //
 // Sessions start in the `advisor` agent (default_agent in opencode.json). In that agent, and in every subagent an
@@ -21,7 +21,11 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOOK =
   process.env.ADVISOR_HOOK ||
-  path.join(os.homedir(), ".config", "aistack", "advisor_hook.py");
+  path.join(
+    process.env.AI_DEV_HOME || path.join(os.homedir(), "ai-dev"),
+    "hooks",
+    "advisor_hook.py",
+  );
 const CONFIG =
   process.env.ADVISOR_OPENCODE_CONFIG || path.join(HERE, "..", "opencode.json");
 const DEBUG_LOG = path.join(

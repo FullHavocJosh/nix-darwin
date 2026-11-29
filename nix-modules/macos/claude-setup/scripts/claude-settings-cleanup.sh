@@ -10,6 +10,18 @@ before = json.dumps(settings, sort_keys=True)
 def retired(cmd):
     return "token-optimizer" in cmd or cmd.startswith("claudetui hook")
 hooks = settings.get("hooks", {})
+# edit_router_hook.py: the third file edited by hand in one request goes to local_edit / oczen_edit.
+router = "python3 \"$HOME/ai-dev/hooks/edit_router_hook.py\""
+# Rewrite old aistack paths to the ai-dev router; dedupe identical commands in a rule.
+for rules in hooks.values():
+    for rule in rules:
+        seen = []
+        for h in rule.get("hooks", []):
+            if ".config/aistack/edit_router_hook.py" in h.get("command", ""):
+                h["command"] = router
+            if not any(s.get("command") == h.get("command") for s in seen):
+                seen.append(h)
+        rule["hooks"] = seen
 for event in list(hooks):
     kept = []
     for rule in hooks[event]:
@@ -30,8 +42,6 @@ if "mcp__bigpickle__bigpickle_edit" in allow:  # renamed to oczen_edit
 for tool in ("mcp__lumo__lumo_search", "mcp__local-edit__local_edit", "mcp__oczen__oczen_edit"):
     if tool not in allow:
         allow.append(tool)
-# edit_router_hook.py: the third file edited by hand in one request goes to local_edit / oczen_edit.
-router = "python3 \"$HOME/.config/aistack/edit_router_hook.py\""
 if not any(h.get("command") == router for r in hooks.get("PreToolUse", []) for h in r.get("hooks", [])):
     hooks.setdefault("PreToolUse", []).append(
         {"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [{"type": "command", "command": router, "timeout": 10}]})

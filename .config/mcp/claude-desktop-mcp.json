@@ -71,11 +71,11 @@
     },
     "oczen": {
       "command": "python3",
-      "args": ["__HOME__/.config/aistack/oczen_mcp.py"]
+      "args": ["__HOME__/ai-dev/mcp/oczen_mcp.py"]
     },
     "local-edit": {
       "command": "python3",
-      "args": ["__HOME__/.config/aistack/local_edit_mcp.py"]
+      "args": ["__HOME__/ai-dev/mcp/local_edit_mcp.py"]
     }
   }
 }

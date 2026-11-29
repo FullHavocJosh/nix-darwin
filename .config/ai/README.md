@@ -1,8 +1,8 @@
 # ~/.ai
 
 The one directory every AI tool on this machine writes to: ainfo, aidev, ai, Claude Code, OpenCode and pi
-(RFC 0003 in `nix-darwin/.config/aistack/rfcs/`). `AI_HOME` moves it. This file and `rfc-template.md` are links into
-the nix-darwin repo (`.config/ai/`); everything else here is local state and is never committed.
+(RFC 0003, `0003-ai-shared-dir.md`, in the nix-darwin repo). `AI_HOME` moves it. This file and `rfc-template.md`
+are links into the nix-darwin repo (`.config/ai/`); everything else here is local state and is never committed.
 
 - `README.md`, `rfc-template.md`: this file and the RFC format.
 - `rfcs/YYYY-MM-DD-slug.md`: RFCs, work saved for later or for another model or tool. Any model writes.
@@ -27,5 +27,5 @@ Start from one anywhere: point the session at the file, or run `aidev --rfc <nam
 Format: `rfc-template.md`. Names are `YYYY-MM-DD-slug.md`; a taken name gets `-2`, `-3`. Move `status:` as the work
 moves: `draft` (written, not checked), `ready` (checked, can be built), `in-progress`, `done`, `dropped`.
 
-`python3 ~/.config/aistack/ai_home.py --write-rfc FILE --source <tool/model> --repo <path>` saves a file (or `-` for
+`python3 ~/ai-dev/mcp/ai_home.py --write-rfc FILE --source <tool/model> --repo <path>` saves a file (or `-` for
 stdin) as an RFC from any script, filling in the frontmatter it lacks.

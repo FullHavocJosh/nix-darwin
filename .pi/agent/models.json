@@ -29,7 +29,7 @@
     "gateway": {
       "baseUrl": "https://llm.rollet.family/auto/v1",
       "api": "openai-completions",
-      "apiKey": "!python3 $HOME/.config/aistack/gateway_key.py",
+      "apiKey": "!python3 $HOME/ai-dev/mcp/gateway_key.py",
       "models": [
         {
           "id": "auto"

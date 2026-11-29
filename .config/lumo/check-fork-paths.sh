@@ -29,7 +29,6 @@ refs)
 	cd "$ROOT" || exit 1
 	matches=$(grep -rEn '(~|HOME"?|home\})/lumo-tamer([^-]|$)' \
 		.config/lumo/*.sh \
-		.config/aistack/aidev_lib.py \
 		.pi/agent/extensions/lumo-first.ts \
 		.zsh_aliases \
 		.zsh_functions \
