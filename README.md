@@ -57,8 +57,7 @@ nix-darwin/
 │
 ├── .config/                            # Application configurations (deployed via stow)
 │   ├── aerospace/                      # AeroSpace (macOS tiling WM)
-│   ├── aistack/                        # aidev and gpa helpers, MCP servers for local-edit and oczen
-│   ├── aistack-tuios/                  # aidev on tuios: aidev_tuios.py
+│   ├── aistack/                        # rfcs only; the code moved to ai-dev
 │   ├── atuin/                          # Atuin shell history config
 │   ├── btop/                           # btop system monitor
 │   ├── ghostty/                        # Ghostty terminal config
@@ -74,7 +73,7 @@ nix-darwin/
 ├── .zshrc                              # Main zsh configuration
 ├── .zsh_shell/                         # zinit plugins, env, keybinds
 ├── .zsh_aliases/                       # Aliases, nix-recover, darwin-reload, Lumo sign-in
-├── .zsh_functions/                     # git/, ai/, tuios/, aws/: one numbered file per purpose
+├── .zsh_functions/                     # aws/ only
 ├── .zshrc_os_macos                     # macOS-specific shell config
 ├── .zshrc_envvars_insecure             # Non-sensitive environment variables (tracked)
 ├── .github/workflows/validate.yml      # GitHub Actions workflow
@@ -82,7 +81,7 @@ nix-darwin/
 └── .zshrc_envvars                      # Sensitive environment variables (gitignored)
 ```
 
-The files in `.zsh_shell/`, `.zsh_aliases/` and `.zsh_functions/` load in numeric order, one file per purpose.
+The files in `.zsh_shell/`, `.zsh_aliases/` and `.zsh_functions/` load in numeric order, one file per purpose. The ai, git and tuios functions load from the ai-dev shell init.
 
 ## 🔐 Security Model
 
@@ -245,7 +244,7 @@ darwin-rebuild switch --flake ~/nix-darwin#macos_work
 
 ## Terminal: tuios
 
-tuios is the daily terminal multiplexer, installed by brew (`packages-tui.nix`), config in `.config/tuios/config.toml`, commands in `.zsh_functions/tuios/`.
+tuios is the daily terminal multiplexer, installed by brew (`packages-tui.nix`), config in `.config/tuios/config.toml`, commands load from the ai-dev shell init.
 
 | Command                            | What it does                                                                               |
 | ---------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -286,7 +285,11 @@ The sessions run on their own Mac. You only see and attach them from this one. T
 
 On `darwin-rebuild switch`, idle tuios panes are refreshed with the new dotfiles and env vars. When brew upgraded tuios under a running daemon, activation says so: run `tuios restart-server` when the panes can stop (it restarts every program in every pane). Activation also installs tuios agent integrations for every agent on PATH (`tuiosAgentSetup` in `nix-modules/macos/packages-tui.nix`).
 
-Details: [.config/aistack-tuios/README.md](.config/aistack-tuios/README.md)
+Details: the aidev readme in ai-dev (aidev dir)
+
+### ai-dev
+
+The aidev, hooks, MCP and ai, git and tuios shell code lives in the private repo FullHavocJosh/ai-dev. Install it with `git clone` to `~/ai-dev`, then run its installer. `darwin-rebuild` fails with a clear message when `~/ai-dev` is missing.
 
 ## 🤖 AI-Powered Git Workflow
 
@@ -359,12 +362,12 @@ gpc -m "subject" -d "body"                  # commit what is staged with your me
 at all. `gpr` still never enters the worktree; use the returned `worktree` path. aidev uses this: when you confirm a
 plan it opens the draft PR with the plan's `title` (as `feat: <title>`, at most 72 characters) and a body built from
 the plan (summary, each task with its acceptance criteria and verify command, the tiers).
-Tests: `PYTHONDONTWRITEBYTECODE=1 python3 .config/aistack/tests/test_git_auto.py`.
+Tests: `PYTHONDONTWRITEBYTECODE=1 python3 ~/ai-dev/tests/test_git_auto.py`.
 
 #### gpa review guardrails (which AI findings may block a commit)
 
 The local review model is small: it used to block commits with invented text, findings on untouched code, style
-opinions marked Critical, and a different set on every run. `.config/aistack/gpa_review_guard.py` now decides, without
+opinions marked Critical, and a different set on every run. `~/ai-dev/hooks/gpa_review_guard.py` now decides, without
 a model, what may block. A finding blocks only when all of this holds:
 
 1. **Evidence**: it quotes an added line of the staged diff of the file it names. Otherwise it is dropped.
@@ -382,7 +385,7 @@ and `zsh -n` checks zsh ones. `--no-review` stays off limits for agents.
 
 A person can let one confirmed finding through, on the record:
 `gpa --waive <fingerprint> --reason "<why>" -m "<subject>"` adds a `Review-waived:` line to the commit message.
-It is refused together with `--auto`. Tests: `python3 .config/aistack/tests/test_review_guard.py`.
+It is refused together with `--auto`. Tests: `python3 ~/ai-dev/tests/test_review_guard.py`.
 
 #### `aidev` - Claude Code with free builders on tuios
 
@@ -408,11 +411,11 @@ The panes talk by tuios mail (session commands: [Terminal: tuios](#terminal-tuio
 
 Plan, tasks, check output and events are files under `~/.ai/aidev_tuios/<project>-<hash>/` (`plan/`, `runs/<id>/`).
 The changes stay uncommitted in the work dir; you commit with `gpa`. Details:
-[.config/aistack-tuios/README.md](.config/aistack-tuios/README.md).
+`~/ai-dev/aidev/README.md`.
 `build-local` runs the on-device gpt-oss-20b (MXFP4, reasoning effort low, ctx 32768) and needs the model file and 24 GB of RAM. The G14 behind the llm-gateway at `https://llm.rollet.family/v1` is the separate `build-semi-local` builder, tried first. `AIDEV_REMOTE_BUILDER_URL` is an explicit opt-in that sends `build-local` to a remote server too. The order is semi-local, local, free, billed; each tier is used only when this device can run it, and `builder` prints `skip <tier>: <reason>` for each tier it skips. The key comes from `AIDEV_SEMI_LOCAL_KEY_FILE`, `AIDEV_REMOTE_BUILDER_KEY_FILE` or Doppler (`LLM_PUBLIC_API_KEY` in `FullHavocJosh/root_hetzner-cluster`). The gateway returns 503 when the G14 is off. See "Remote builder" in that README.
-Tests: `PYTHONDONTWRITEBYTECODE=1 python3 .config/aistack-tuios/tests/test_aidev_tuios.py` (tests dir
-`.config/aistack-tuios/tests`).
-Remote builder tests: `PYTHONDONTWRITEBYTECODE=1 python3 .config/aistack/tests/test_remote_builder.py`.
+Tests: `PYTHONDONTWRITEBYTECODE=1 python3 ~/ai-dev/aidev/tests/test_aidev_tuios.py` (tests dir
+`~/ai-dev/aidev/tests`).
+Remote builder tests: `PYTHONDONTWRITEBYTECODE=1 python3 ~/ai-dev/tests/test_remote_builder.py`.
 
 ### Required Packages
 
@@ -440,7 +443,7 @@ key resolves. `AISTACK_REVIEW_GATEWAY=off` keeps everything local. The key resol
 never appears on a command line: curl reads it from stdin and aider from the environment.
 
 pi has a `gateway` provider in `.pi/agent/models.json` with the models `auto` and `auto-build` (build group: Josh G14,
-then TrashCan) and `auto-review`. It reads the key at request time through `.config/aistack/gateway_key.py`. The gateway
+then TrashCan) and `auto-review`. It reads the key at request time through `~/ai-dev/mcp/gateway_key.py`. The gateway
 picks the fastest healthy backend per request, so pi switches host when one goes offline, without a restart.
 
 ## 🤖 Claude Code & MCP Integration
@@ -461,8 +464,8 @@ picks the fastest healthy backend per request, so pi switches host when one goes
 | `terraform`           | `terraform-mcp-server`: Terraform registry docs                                                      |
 | `context7`            | `@upstash/context7-mcp`: up-to-date library documentation                                            |
 | `lumo`                | Lumo web search (`~/.config/lumo/lumo_mcp.py`)                                                       |
-| `local-edit`          | On-device coder model for multi-file edits (`~/.config/aistack/local_edit_mcp.py`)                   |
-| `oczen`               | OpenCode Zen edits, personal hosts (`~/.config/aistack/oczen_mcp.py`)                                |
+| `local-edit`          | On-device coder model for multi-file edits (`~/ai-dev/mcp/local_edit_mcp.py`)                        |
+| `oczen`               | OpenCode Zen edits, personal hosts (`~/ai-dev/mcp/oczen_mcp.py`)                                     |
 | `hetzner`             | `@lazyants/hetzner-mcp-server`: Hetzner Cloud, personal hosts                                        |
 | `opnsense`            | `@richard-stovall/opnsense-mcp-server`: OPNsense firewall, personal hosts                            |
 | `truenas`             | `truenas-mcp-server`: TrueNAS, personal hosts                                                        |
@@ -635,7 +638,7 @@ darwin-rebuild switch --flake ~/nix-darwin#macos_laptop
 
 - **[macOS Setup Guide](README_MACOS.md)** - Detailed macOS installation steps
 - **[TrueNAS SMB Monitor](scripts/README_TRUENAS.md)** - TrueNAS service monitoring
-- **[aidev on tuios](.config/aistack-tuios/README.md)** - Claude Code planner with free builders in tuios panes
+- **aidev on tuios (`~/ai-dev/aidev/README.md`)** - Claude Code planner with free builders in tuios panes
 
 ## 🤝 Contributing
 

@@ -28,6 +28,7 @@
           ./nix-modules/macos/packages-devtest.nix
           ./nix-modules/macos/config.nix
           ./nix-modules/macos/launchd-ensure.nix
+          ./nix-modules/macos/ai-dev-check.nix
           ./nix-modules/macos/personal.nix
           ./nix-modules/macos/laptop.nix
           ./nix-modules/macos/timemachine-exclusions.nix
@@ -46,6 +47,7 @@
           ./nix-modules/macos/packages-tui.nix
           ./nix-modules/macos/config.nix
           ./nix-modules/macos/launchd-ensure.nix
+          ./nix-modules/macos/ai-dev-check.nix
           ./nix-modules/macos/personal.nix
           ./nix-modules/macos/desktop.nix
           ./nix-modules/macos/timemachine-exclusions.nix
@@ -74,6 +76,7 @@
           ./nix-modules/macos/packages-gui.nix
           ./nix-modules/macos/config.nix
           ./nix-modules/macos/launchd-ensure.nix
+          ./nix-modules/macos/ai-dev-check.nix
           ./nix-modules/macos/work.nix
           ./nix-modules/macos/clipcascade.nix
           # { local.clipcascade.enable = true; } # uncomment to enable once company policy allows syncing the work clipboard to clip.rollet.family

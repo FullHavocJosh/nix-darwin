@@ -30,7 +30,7 @@ let
   # one slot (--parallel 1) gets the whole window. Same file the shell helpers source.
   profileFile = pkgs.writeText "llama-profile.sh" (builtins.readFile ../../.config/llama/profile.sh);
 
-  # The on-demand tier-0 builder and local_edit model (.config/aistack/local_edit_mcp.py loads it on port 8082 with
+  # The on-demand tier-0 builder and local_edit model (ai-dev mcp/local_edit_mcp.py loads it on port 8082 with
   # -ngl 99 -c 32768 -np 1 -fa on --jinja, f16 KV, and unloads it after 2 idle minutes; it peaks near 6.7 GB RSS next
   # to the always-on 9B; measured 37.6 tok/s generation on the M2 Pro with reasoning effort low); downloaded only on
   # hosts with 24 GB or more; the Qwen3-Coder-30B is no longer downloaded by this module (gpt-oss replaces it in tier-0;

@@ -1,6 +1,6 @@
 set -euo pipefail
 mkdir -p "$HOME/.claude" "$HOME/.local/bin"
-# aidev is a zsh function (.zsh_functions/tuios/); OpenCode, pi and scripts get it through this executable
+# aidev is a zsh function (ai-dev shell/tuios/); OpenCode, pi and scripts get it through this executable
 ln -sfn "$HOME/.config/aistack/aidev-cli" "$HOME/.local/bin/aidev"
 python3 - "$HOME/.claude/CLAUDE.md" <<'PYEOF'
 import os, re, sys
