@@ -103,6 +103,7 @@
     "edit": {
       "*": "ask",
       "~/.ai/**": "allow",
+      "~/**/.worktrees/**": "allow",
       "~/.ai/guard/**": "deny"
     },
     "webfetch": "allow",
@@ -111,6 +112,7 @@
     "external_directory": {
       "*": "ask",
       "~/.ai/**": "allow",
+      "~/**/.worktrees/**": "allow",
       "~/.ai/guard/**": "deny"
     }
   },
