@@ -34,8 +34,9 @@ if os.path.exists(path):
         settings = json.load(f)
     before = json.dumps(settings, sort_keys=True)
     perms = settings.setdefault("permissions", {})
-    # An Edit rule covers Write too; additionalDirectories lets Claude read ~/.ai from any project
-    for key, rule in (("additionalDirectories", "~/.ai"), ("allow", "Edit(~/.ai/**)"), ("deny", "Edit(~/.ai/guard/**)")):
+    # Worktrees of any repo under home are pre-approved for Read and Edit (an Edit rule covers Write too).
+    # additionalDirectories lets Claude read ~/.ai from any project. Deny wins over allow in Claude Code, so the guard stays protected.
+    for key, rule in (("additionalDirectories", "~/.ai"), ("allow", "Edit(~/.ai/**)"), ("allow", "Edit(~/**/.worktrees/**)"), ("allow", "Read(~/**/.worktrees/**)"), ("allow", "Read(~/.ai/**)"), ("deny", "Edit(~/.ai/guard/**)")):
         rules = perms.setdefault(key, [])
         if rule not in rules:
             rules.append(rule)
@@ -44,7 +45,7 @@ if os.path.exists(path):
             json.dump(settings, f, indent=2)
             f.write("\n")
         os.replace(path + ".tmp", path)
-        print("[claude] Updated settings.json: ~/.ai writable, ~/.ai/guard denied")
+        print("[claude] Updated settings.json: ~/.ai and .worktrees pre-approved, ~/.ai/guard denied")
 begin, end = "<!-- nix-darwin: shared ai dir (begin) -->", "<!-- nix-darwin: shared ai dir (end) -->"
 block = begin + """
 ## Shared AI directory (~/.ai)
