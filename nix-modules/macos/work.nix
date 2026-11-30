@@ -33,14 +33,16 @@
       echo "kubectl configuration will be skipped until $KUBECONFIG_FILE is available"
     fi
 
+    # MDM pins the desktop to /Users/Shared/Wallpaper.jpg (override-picture-path); write the pick there.
     echo "Setting wallpaper..."
     WALLPAPER=$(find -L /Users/jrollet/.wallpapers -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) | sort -R | head -1)
     if [ -z "$WALLPAPER" ]; then
       echo "Wallpaper: none found in /Users/jrollet/.wallpapers, skipping."
     else
-      cp "$WALLPAPER" "/Users/Shared/Wallpaper.png"
+      /usr/bin/sips -s format jpeg "$WALLPAPER" --out "/Users/Shared/Wallpaper.jpg" >/dev/null || cp "$WALLPAPER" "/Users/Shared/Wallpaper.jpg"
+      echo "Wallpaper: $WALLPAPER -> /Users/Shared/Wallpaper.jpg"
       cp "$WALLPAPER" "/Users/Shared/psv_backgroundimage.png"
-      osascript -e "tell application \"System Events\" to set picture of every desktop to POSIX file \"$WALLPAPER\""
+      launchctl asuser "$(id -u -- jrollet)" sudo -u jrollet osascript -e "tell application \"System Events\" to set picture of every desktop to POSIX file \"/Users/Shared/Wallpaper.jpg\"" 2>/dev/null || echo "Wallpaper: System Events not reachable; MDM path updated, applies after WallpaperAgent restart."
     fi
     killall WallpaperAgent 2>/dev/null || true
     killall Dock
