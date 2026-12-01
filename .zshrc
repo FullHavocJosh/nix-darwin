@@ -38,6 +38,8 @@ for _zdir in ~/.zsh_shell ~/.zsh_aliases ~/.zsh_functions/aws; do
 done
 unset _zdir _zf
 export AI_DEV_HOME="${AI_DEV_HOME:-$HOME/ai-dev}"
+# pi gateway status extension runs this script with python3 to read the key, same script as the gateway provider apiKey in .pi/agent/models.json
+export AIDEV_GATEWAY_KEY_SCRIPT="${AIDEV_GATEWAY_KEY_SCRIPT:-$AI_DEV_HOME/mcp/gateway_key.py}"
 if [ -f "$AI_DEV_HOME/shell/init.zsh" ]; then source "$AI_DEV_HOME/shell/init.zsh"; else print -u2 "warning: $AI_DEV_HOME/shell/init.zsh not found: ai, gpr, gpa and aidev commands are unavailable (run ~/ai-dev/install.sh)"; fi
 
 # File descriptor limits fix for AWS MCP servers

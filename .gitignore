@@ -78,6 +78,7 @@ ansible-linux/inventory/staging
 /.pi/agent/extensions/*
 !/.pi/agent/extensions/lumo-first.ts
 !/.pi/agent/extensions/worktree-guard.ts
+!/.pi/agent/extensions/pi-gateway-status.ts
 !/.pi/agent/AGENTS.md
 !/.pi/agent/prompts/
 
