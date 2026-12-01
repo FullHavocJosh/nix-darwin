@@ -431,7 +431,7 @@ All automatically installed via nix-darwin/package managers:
 - `tuios` - Terminal multiplexer (daily stack)
 - `neovim` - Text editor
 
-### Gateway review and the pi `auto` model
+### Gateway review and the pi role models
 
 `gpa` and `gpr` review on the `llm.rollet.family` gateway first: `_run_aider_local` sends only the review call
 (`local-coder-review`) to `/auto/v1` with model `auto-review` when `GET /auto/v1/tiers` shows a healthy review
@@ -442,9 +442,10 @@ key resolves. `AISTACK_REVIEW_GATEWAY=off` keeps everything local. The key resol
 `LLM_PUBLIC_API_KEY`. A device outside the LAN, such as the M3 Pro, needs only the key file and the gateway URL. The key
 never appears on a command line: curl reads it from stdin and aider from the environment.
 
-pi has a `gateway` provider in `.pi/agent/models.json` with the models `auto`, `auto-plan`, `auto-build` (build group:
-Josh G14, then TrashCan) and `auto-review`. It reads the key at request time through `~/ai-dev/mcp/gateway_key.py`. The
-gateway picks the fastest healthy backend per request, so pi switches host when one goes offline, without a restart.
+pi has a `gateway` provider in `.pi/agent/models.json` with the role models `auto-plan`, `auto-build`, `auto-review` and
+`auto-research` (the research node, rewritten to `lumo-max`). It reads the key at request time through
+`~/ai-dev/mcp/gateway_key.py`. The gateway picks a healthy node per request, so pi switches host when one goes offline,
+without a restart.
 
 The pi footer shows the live backend. `pi-gateway-status.ts` in the pi extensions directory is a stow-deployed symlink
 to the ai-dev file of the same name: ai-dev owns the source and nothing is copied. The extension polls

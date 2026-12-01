@@ -32,9 +32,6 @@
       "apiKey": "!python3 $HOME/ai-dev/mcp/gateway_key.py",
       "models": [
         {
-          "id": "auto"
-        },
-        {
           "id": "auto-plan"
         },
         {
@@ -42,6 +39,9 @@
         },
         {
           "id": "auto-review"
+        },
+        {
+          "id": "auto-research"
         }
       ]
     }
