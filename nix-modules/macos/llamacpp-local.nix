@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   username,
@@ -102,6 +103,9 @@ let
 
     . ${profileFile}
     llama_profile
+    ${lib.optionalString (
+      config.local.llamaServer.ctxSize != null
+    ) "LLAMA_CTX_SIZE=${toString config.local.llamaServer.ctxSize}"}
     echo "[llama-server-local-launcher] profile: $LLAMA_CLASS ($LLAMA_RAM_GB GB) ctx=$LLAMA_CTX_SIZE kv=$LLAMA_KV_K/$LLAMA_KV_V" >&2
 
     MODEL_FILE="$HOME/.models/${model.file}"
@@ -142,52 +146,60 @@ let
   '';
 in
 {
-  environment.systemPackages = [ pkgs.llama-cpp ];
-
-  # gpc/gpa/gpr, aistack and opencode read these. The ${VAR:-default} form in
-  # .zshrc_envvars_insecure is a fallback for hosts without this module; this
-  # value wins because /etc/zshenv is sourced first. Loopback by name, never a
-  # LAN address: _validate_llamacpp rejects any other host.
-  environment.variables = {
-    LLAMA_CPP_HOST = lib.mkForce "http://${bindHost}:${toString port}";
-    LOCAL_LLM_MODEL = modelAlias;
-    # gpt-oss local_edit model (absent on hosts below 24 GB; the tool reports it is unavailable)
-    LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${gptOssModel.file}";
+  options.local.llamaServer.ctxSize = lib.mkOption {
+    type = lib.types.nullOr lib.types.ints.positive;
+    default = null;
+    description = "Overrides the context window from .config/llama/profile.sh for this host.";
   };
 
-  # Must be `postActivation` (via lib.mkAfter, which merges with the other
-  # modules' text): nix-darwin only embeds a hardcoded list of activationScripts
-  # names in the built `activate`, so any other key evaluates fine in `nix eval`
-  # and then never runs. Activation runs as root, so the user's HOME needs
-  # `sudo --set-home -u`.
-  system.activationScripts.postActivation.text = lib.mkAfter ''
-    sudo --set-home -u ${username} bash <<'USERSCRIPT'
-    mkdir -p "$HOME/.models"
-    nohup bash -c '${modelDownloader}; ${gptOssDownloader}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
-    disown
-    echo "[llama-model-downloader-local] Model check running in background -- tail ~/.models/download.log"
-    USERSCRIPT
-  '';
+  config = {
+    environment.systemPackages = [ pkgs.llama-cpp ];
 
-  # A LaunchDaemon with UserName (not a user agent), so it starts at boot on the
-  # headless desktop as well as at login on the laptops. KeepAlive restarts it
-  # after a crash; until the model file exists the launcher exits 1 and launchd
-  # retries (ThrottleInterval keeps that from spinning).
-  launchd.daemons.llama-server-local = {
-    serviceConfig = {
-      ProgramArguments = [
-        "/bin/bash"
-        "${serverLauncher}"
-      ];
-      EnvironmentVariables = {
-        HOME = "/Users/${username}";
+    # gpc/gpa/gpr, aistack and opencode read these. The ${VAR:-default} form in
+    # .zshrc_envvars_insecure is a fallback for hosts without this module; this
+    # value wins because /etc/zshenv is sourced first. Loopback by name, never a
+    # LAN address: _validate_llamacpp rejects any other host.
+    environment.variables = {
+      LLAMA_CPP_HOST = lib.mkForce "http://${bindHost}:${toString port}";
+      LOCAL_LLM_MODEL = modelAlias;
+      # gpt-oss local_edit model (absent on hosts below 24 GB; the tool reports it is unavailable)
+      LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${gptOssModel.file}";
+    };
+
+    # Must be `postActivation` (via lib.mkAfter, which merges with the other
+    # modules' text): nix-darwin only embeds a hardcoded list of activationScripts
+    # names in the built `activate`, so any other key evaluates fine in `nix eval`
+    # and then never runs. Activation runs as root, so the user's HOME needs
+    # `sudo --set-home -u`.
+    system.activationScripts.postActivation.text = lib.mkAfter ''
+      sudo --set-home -u ${username} bash <<'USERSCRIPT'
+      mkdir -p "$HOME/.models"
+      nohup bash -c '${modelDownloader}; ${gptOssDownloader}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
+      disown
+      echo "[llama-model-downloader-local] Model check running in background -- tail ~/.models/download.log"
+      USERSCRIPT
+    '';
+
+    # A LaunchDaemon with UserName (not a user agent), so it starts at boot on the
+    # headless desktop as well as at login on the laptops. KeepAlive restarts it
+    # after a crash; until the model file exists the launcher exits 1 and launchd
+    # retries (ThrottleInterval keeps that from spinning).
+    launchd.daemons.llama-server-local = {
+      serviceConfig = {
+        ProgramArguments = [
+          "/bin/bash"
+          "${serverLauncher}"
+        ];
+        EnvironmentVariables = {
+          HOME = "/Users/${username}";
+        };
+        UserName = username;
+        KeepAlive = true;
+        RunAtLoad = true;
+        ThrottleInterval = 30;
+        StandardOutPath = "/tmp/llama-server-local.log";
+        StandardErrorPath = "/tmp/llama-server-local.error.log";
       };
-      UserName = username;
-      KeepAlive = true;
-      RunAtLoad = true;
-      ThrottleInterval = 30;
-      StandardOutPath = "/tmp/llama-server-local.log";
-      StandardErrorPath = "/tmp/llama-server-local.error.log";
     };
   };
 }

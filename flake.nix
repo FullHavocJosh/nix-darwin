@@ -33,6 +33,13 @@
           ./nix-modules/macos/laptop.nix
           ./nix-modules/macos/timemachine-exclusions.nix
           ./nix-modules/macos/llamacpp-local.nix
+          ./nix-modules/macos/llama-fallback-local.nix
+          {
+            local.llamaFallback = {
+              enable = true;
+              ctxSize = 32768;
+            };
+          } # MacBookM2Pro fallback tier
           ./nix-modules/macos/lumo.nix # loopback only, own keys and sign-in (local.lumo.lan defaults to false)
           ./nix-modules/macos/clipcascade.nix
           { local.clipcascade.enable = true; }
@@ -52,6 +59,7 @@
           ./nix-modules/macos/desktop.nix
           ./nix-modules/macos/timemachine-exclusions.nix
           ./nix-modules/macos/llamacpp-local.nix
+          { local.llamaServer.ctxSize = 32768; } # Mac mini builder window (RFC 2026-12-02 section 3.4)
           ./nix-modules/macos/lumo.nix
           { local.lumo.lan = true; } # serve Lumo to every device on the network
           ./nix-modules/macos/llama-reviewer-proxy.nix
@@ -81,6 +89,13 @@
           ./nix-modules/macos/clipcascade.nix
           # { local.clipcascade.enable = true; } # uncomment to enable once company policy allows syncing the work clipboard to clip.rollet.family
           ./nix-modules/macos/llamacpp-local.nix
+          ./nix-modules/macos/llama-fallback-local.nix
+          {
+            local.llamaFallback = {
+              enable = true;
+              ctxSize = 40960;
+            };
+          } # MacBookM3Pro fallback tier
           nix-homebrew.darwinModules.nix-homebrew
         ];
       };

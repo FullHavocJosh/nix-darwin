@@ -147,7 +147,7 @@ Defined in `flake.nix`:
 
 #### Shared (all macOS profiles, via `packages-tui.nix`)
 
-- **llama-server** launchd daemon: serves `qwen/qwen3.5-9b` (Qwen3.5-9B Q4_K_M GGUF, 128K context) on `127.0.0.1:8080` only; the bind address is hard-coded and `_validate_llamacpp` rejects any other `LLAMA_CPP_HOST`. Used for gpc/gpa/gpr and opencode. The GGUF is downloaded to `~/.models` (sha256-verified) on `darwin-rebuild switch`. No LM Studio, no LM Link: no device calls another device's model, except that the Mini's 9B is reachable only through the authenticated reviewer proxy below.
+- **llama-server** launchd daemon: serves `qwen/qwen3.5-9b` (Qwen3.5-9B Q4_K_M GGUF, 128K context) on `127.0.0.1:8080` only; the bind address is hard-coded and `_validate_llamacpp` rejects any other `LLAMA_CPP_HOST`. Used for gpc/gpa/gpr and opencode. The GGUF is downloaded to `~/.models` (sha256-verified) on `darwin-rebuild switch`. No LM Studio, no LM Link: no device calls another device's model, except that the Mini's 9B is reachable only through the authenticated reviewer proxy below. `macos_desktop` overrides the context to 32768 through `local.llamaServer.ctxSize`.
 
 #### Reviewer proxy (MacMiniM1 only)
 
@@ -175,6 +175,17 @@ curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" http://
 ```
 
 `scripts/test-llama-reviewer-proxy.sh` is the config test.
+
+#### Fallback 30B server (MacBooks only, dormant)
+
+`nix-modules/macos/llama-fallback-local.nix` adds a llama-server LaunchDaemon, `org.nixos.llama-fallback-local`, for a larger fallback model.
+
+- Model: `Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf`, fetched by hand into `~/.models`. The module never downloads it; it only checks the file exists.
+- Address: `127.0.0.1:8084`, alias `qwen3-coder-30b-a3b`.
+- Context: 32768 on `MacBookM2Pro`, 40960 on `MacBookM3Pro`.
+- Not started at login. Start: `sudo launchctl kickstart system/org.nixos.llama-fallback-local`. Stop: `sudo launchctl kill TERM system/org.nixos.llama-fallback-local`.
+- Logs: `/tmp/llama-fallback-local*.log`.
+- `iogpu.wired_limit_mb` is not raised.
 
 #### Lumo (lumo-tamer, on every personal Mac)
 
