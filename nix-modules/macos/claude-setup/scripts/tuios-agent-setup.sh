@@ -4,7 +4,8 @@ for h in $(tuios doctor agents --json | @jq@/bin/jq -r '.harnesses[] | select(.b
   args=()
   if [ "$h" = claude-code ]; then
     args=(--mcp)
-    if command -v claudetui >/dev/null; then args+=(--then "claudetui statusline --compact"); else args+=(--statusline); fi
+    # --then implies --statusline; pass --statusline explicitly anyway
+    if command -v claudetui >/dev/null; then args+=(--statusline --then "claudetui statusline --compact"); else args+=(--statusline); fi
   fi
   tuios integration install "$h" "${args[@]}" | { grep -v 'already .*current' || true; } | sed 's/^/[tuios] /'
 done
