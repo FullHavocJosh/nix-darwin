@@ -53,7 +53,7 @@
           ./nix-modules/macos/desktop.nix
           ./nix-modules/macos/timemachine-exclusions.nix
           ./nix-modules/macos/llamacpp-local.nix
-          { local.llamaServer.ctxSize = 57344; } # Mac mini builder window: 43.75% of the TrashCan plan window (131072); fleet rule in ~/.ai/rfcs/2026-12-02-two-tier-fleet-models.md
+          { local.llamaServer.ctxSize = 65536; } # Mac mini builder window: matches the TrashCan plan window (65536); see ~/.ai/rfcs/2026-12-02-two-tier-fleet-models.md
           ./nix-modules/macos/lumo.nix
           { local.lumo.lan = true; } # serve Lumo to every device on the network
           ./nix-modules/macos/llama-reviewer-proxy.nix
