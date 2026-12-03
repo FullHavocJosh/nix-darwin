@@ -33,20 +33,10 @@ let
   # one slot (--parallel 1) gets the whole window. Same file the shell helpers source.
   profileFile = pkgs.writeText "llama-profile.sh" (builtins.readFile ../../.config/llama/profile.sh);
 
-  # The on-demand tier-0 builder and local_edit model: Qwen3-Coder-30B-A3B-Instruct Q4_K_M. The ai-dev local_edit
-  # loader (mcp/local_edit_mcp.py) starts it with llama-server on 127.0.0.1:8084 when a tool needs it and unloads it
-  # after idle. On the MacBooks (local.llamaServer.onDemand30b) it is the only local model; the Mac mini keeps
+  # The only local model on the MacBooks (local.llamaServer.onDemand30b): Qwen3.6-35B-A3B UD-Q4_K_XL. The ai-dev
+  # loader starts it with llama-server on 127.0.0.1:8084 when a tool needs it and unloads it after idle; it serves
+  # plan and build (thinking on, pi) and local_edit, gpa and gprr (thinking off per request). The Mac mini keeps
   # the always-on 9B on port 8080.
-  model30b = {
-    hfRepo = "lmstudio-community/Qwen3-Coder-30B-A3B-Instruct-GGUF";
-    file = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf";
-    sizeBytes = 18632186176;
-    sha256 = "79ad15a5ee3caddc3f4ff0db33a14454a5a3eb503d7fa1c1e35feafc579de486";
-  };
-
-  # The on-demand build-role model (plan/build with thinking via pi, and local_edit)
-  # that the ai-dev loader serves on 127.0.0.1:8084, while Qwen3-Coder becomes the
-  # review model for gpa/gprr.
   modelBuild = {
     hfRepo = "unsloth/Qwen3.6-35B-A3B-GGUF";
     file = "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf";
@@ -107,7 +97,6 @@ let
       fi
     '';
   modelDownloader = mkDownloader "local" model;
-  downloader30b = mkDownloader "coder30b" model30b;
   downloaderBuild = mkDownloader "build" modelBuild;
 
   serverLauncher = pkgs.writeShellScript "llama-server-local-launcher" ''
@@ -168,7 +157,7 @@ in
   options.local.llamaServer.onDemand30b = lib.mkOption {
     type = lib.types.bool;
     default = false;
-    description = "MacBook mode: no always-on 9B daemon; the ai-dev local_edit loader serves the Qwen3-Coder-30B on demand (127.0.0.1:8084)";
+    description = "MacBook mode: no always-on 9B daemon; the ai-dev loader serves Qwen3.6-35B-A3B on demand (127.0.0.1:8084) for every local role";
   };
 
   config = lib.mkMerge [
@@ -225,16 +214,16 @@ in
     })
 
     (lib.mkIf cfg.onDemand30b {
-      # Qwen3-Coder-30B local_edit model (loaded on demand by the ai-dev local_edit loader)
-      environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${model30b.file}";
+      # One local model for every role (loaded on demand by the ai-dev loader); LOCAL_EDIT_MODEL_FILE keeps its name for the loader and shell helpers
+      environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${modelBuild.file}";
       environment.variables.LOCAL_BUILD_MODEL_FILE = "/Users/${username}/.models/${modelBuild.file}";
 
       system.activationScripts.postActivation.text = lib.mkAfter ''
         sudo --set-home -u ${username} bash <<'USERSCRIPT'
         mkdir -p "$HOME/.models"
-        nohup bash -c '${downloader30b}; ${downloaderBuild}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
+        nohup bash -c '${downloaderBuild}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
         disown
-        echo "[llama-model-downloader] Coder-30B and Qwen3.6-35B checks running in background -- tail ~/.models/download.log"
+        echo "[llama-model-downloader-build] Model check running in background -- tail ~/.models/download.log"
         USERSCRIPT
       '';
     })
