@@ -147,7 +147,14 @@ Defined in `flake.nix`:
 
 #### Shared (all macOS profiles, via `packages-tui.nix`)
 
-- **llama-server** launchd daemon: serves `qwen/qwen3.5-9b` (Qwen3.5-9B Q4_K_M GGUF, 128K context) on `127.0.0.1:8080` only; the bind address is hard-coded and `_validate_llamacpp` rejects any other `LLAMA_CPP_HOST`. Used for gpc/gpa/gpr and opencode. The GGUF is downloaded to `~/.models` (sha256-verified) on `darwin-rebuild switch`. No LM Studio, no LM Link: no device calls another device's model, except that the Mini's 9B is reachable only through the authenticated reviewer proxy below. `macos_desktop` overrides the context to 32768 through `local.llamaServer.ctxSize`.
+- **llama-server** launchd daemon (`macos_desktop` only): serves `qwen/qwen3.5-9b` (Qwen3.5-9B Q4_K_M GGUF, 128K context) on `127.0.0.1:8080` only; the bind address is hard-coded and `_validate_llamacpp` rejects any other `LLAMA_CPP_HOST`. Used for gpc/gpa/gpr and opencode. The GGUF is downloaded to `~/.models` (sha256-verified) on `darwin-rebuild switch`. No LM Studio, no LM Link: no device calls another device's model, except that the Mini's 9B is reachable only through the authenticated reviewer proxy below. `macos_desktop` overrides the context to 32768 through `local.llamaServer.ctxSize`.
+- **MacBooks (30B only, on demand)**: on `macos_laptop` and `macos_work` (`local.llamaServer.onDemand30b = true`) there is no always-on 9B daemon and no 9B download. The only local model is Qwen3-Coder-30B-A3B-Instruct Q4_K_M (`lmstudio-community/Qwen3-Coder-30B-A3B-Instruct-GGUF`, 18632186176 bytes), downloaded sha256-verified to `~/.models` on `darwin-rebuild switch` (log `~/.models/download.log`). The ai-dev `local_edit` loader serves it as a user process (no sudo) on `127.0.0.1:8084`, alias `qwen3-coder-30b-a3b`, unloads it after 120 s idle, and loads it at first use (about 25 s), not at login. `LLAMA_CPP_HOST` and `LOCAL_LLM_MODEL` are unset there. Checks:
+
+```sh
+curl -s 127.0.0.1:8084/v1/models                       # empty or refused when idle
+python3 "$AI_DEV_HOME/mcp/local_edit_mcp.py" --ensure  # load it
+lsof -nP -iTCP:8084 -sTCP:LISTEN
+```
 
 #### Reviewer proxy (MacMiniM1 only)
 
@@ -176,16 +183,26 @@ curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" http://
 
 `scripts/test-llama-reviewer-proxy.sh` is the config test.
 
-#### Fallback 30B server (MacBooks only, dormant)
+#### Fallback 30B server (removed)
 
-`nix-modules/macos/llama-fallback-local.nix` adds a llama-server LaunchDaemon, `org.nixos.llama-fallback-local`, for a larger fallback model.
+The dormant `llama-fallback-local` daemon (`nix-modules/macos/llama-fallback-local.nix`) was removed. The ai-dev `local_edit` loader now owns port `127.0.0.1:8084` on the MacBooks (see the llama-server bullet above).
 
-- Model: `Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf`, fetched by hand into `~/.models`. The module never downloads it; it only checks the file exists.
-- Address: `127.0.0.1:8084`, alias `qwen3-coder-30b-a3b`.
-- Context: 32768 on `MacBookM2Pro`, 40960 on `MacBookM3Pro`.
-- Not started at login. Start: `sudo launchctl kickstart system/org.nixos.llama-fallback-local`. Stop: `sudo launchctl kill TERM system/org.nixos.llama-fallback-local`.
-- Logs: `/tmp/llama-fallback-local*.log`.
-- `iogpu.wired_limit_mb` is not raised.
+#### Cleanup after the switch
+
+Commands for you to run by hand; the tool does not run them.
+
+- The gpt-oss files are no longer used. Free about 12 GB per Mac:
+
+```sh
+rm ~/.models/gpt-oss-20b-MXFP4.gguf
+```
+
+- Only if `darwin-rebuild` leaves the removed daemons loaded on a MacBook (never on the Mac mini):
+
+```sh
+sudo launchctl bootout system/org.nixos.llama-server-local
+sudo launchctl bootout system/org.nixos.llama-fallback-local
+```
 
 #### Lumo (lumo-tamer, on every personal Mac)
 
@@ -310,7 +327,7 @@ This repository includes powerful shell functions for AI-assisted development.
 
 Each role has one fixed tool; there is no provider picker:
 
-- **gpa / gpc** - llama.cpp (local llama-server on 127.0.0.1:8080) through aider; gpr uses no AI
+- **gpa / gpc** - llama.cpp (local llama-server on 127.0.0.1:8080 on the Mac mini, the on-demand 30B on 127.0.0.1:8084 on the MacBooks) through aider; gpr uses no AI
 - **gprr** - the local 9B rewrites the PR body as a short description, marks the PR ready, then watches checks and bot comments
 - **ainfo** - the local llama.cpp model in pi
 - **aidev** - on tuios: Claude Code as backbone that plans and reviews, Lumo in a pane for web lookups, a builder that edits (the on-device Qwen3-Coder-30B where present, else a free OpenCode Zen model), talking by tuios mail
@@ -423,7 +440,7 @@ The panes talk by tuios mail (session commands: [Terminal: tuios](#terminal-tuio
 Plan, tasks, check output and events are files under `~/.ai/aidev_tuios/<project>-<hash>/` (`plan/`, `runs/<id>/`).
 The changes stay uncommitted in the work dir; you commit with `gpa`. Details:
 `~/ai-dev/aidev/README.md`.
-`build-local` runs the on-device gpt-oss-20b (MXFP4, reasoning effort low, ctx 32768) and needs the model file and 24 GB of RAM. The G14 behind the llm-gateway at `https://llm.rollet.family/v1` is the separate `build-semi-local` builder, tried first. `AIDEV_REMOTE_BUILDER_URL` is an explicit opt-in that sends `build-local` to a remote server too. The order is semi-local, local, free, billed; each tier is used only when this device can run it, and `builder` prints `skip <tier>: <reason>` for each tier it skips. The key comes from `AIDEV_SEMI_LOCAL_KEY_FILE`, `AIDEV_REMOTE_BUILDER_KEY_FILE` or Doppler (`LLM_PUBLIC_API_KEY` in `FullHavocJosh/root_hetzner-cluster`). The gateway returns 503 when the G14 is off. See "Remote builder" in that README.
+`build-local` runs the on-demand Qwen3-Coder-30B (via the local_edit loader on 127.0.0.1:8084) and needs the model file and 24 GB of RAM. The G14 behind the llm-gateway at `https://llm.rollet.family/v1` is the separate `build-semi-local` builder, tried first. `AIDEV_REMOTE_BUILDER_URL` is an explicit opt-in that sends `build-local` to a remote server too. The order is semi-local, local, free, billed; each tier is used only when this device can run it, and `builder` prints `skip <tier>: <reason>` for each tier it skips. The key comes from `AIDEV_SEMI_LOCAL_KEY_FILE`, `AIDEV_REMOTE_BUILDER_KEY_FILE` or Doppler (`LLM_PUBLIC_API_KEY` in `FullHavocJosh/root_hetzner-cluster`). The gateway returns 503 when the G14 is off. See "Remote builder" in that README.
 Tests: `PYTHONDONTWRITEBYTECODE=1 python3 ~/ai-dev/aidev/tests/test_aidev_tuios.py` (tests dir
 `~/ai-dev/aidev/tests`).
 Remote builder tests: `PYTHONDONTWRITEBYTECODE=1 python3 ~/ai-dev/tests/test_remote_builder.py`.

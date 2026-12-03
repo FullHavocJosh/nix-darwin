@@ -6,6 +6,8 @@
   ...
 }:
 let
+  cfg = config.local.llamaServer;
+
   # The one local model, on every host (personal and work, laptops and desktop).
   # gpc/gpa/gpr (aider), aistack's pi planner and opencode all call this alias.
   # Fixed, not picked by RAM: on a ~30k-token prompt the 27B prefilled at 47 tok/s
@@ -31,17 +33,15 @@ let
   # one slot (--parallel 1) gets the whole window. Same file the shell helpers source.
   profileFile = pkgs.writeText "llama-profile.sh" (builtins.readFile ../../.config/llama/profile.sh);
 
-  # The on-demand tier-0 builder and local_edit model (ai-dev mcp/local_edit_mcp.py loads it on port 8082 with
-  # -ngl 99 -c 32768 -np 1 -fa on --jinja, f16 KV, and unloads it after 2 idle minutes; it peaks near 6.7 GB RSS next
-  # to the always-on 9B; measured 37.6 tok/s generation on the M2 Pro with reasoning effort low); downloaded only on
-  # hosts with 24 GB or more; the Qwen3-Coder-30B is no longer downloaded by this module (gpt-oss replaces it in tier-0;
-  # a copy already in ~/.models stays until the user deletes it).
-  gptOssModel = {
-    hfRepo = "ggml-org/gpt-oss-20b-GGUF";
-    file = "gpt-oss-20b-MXFP4.gguf";
-    sizeBytes = 12109566624;
-    sha256 = "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901";
-    minRamGb = 24;
+  # The on-demand tier-0 builder and local_edit model: Qwen3-Coder-30B-A3B-Instruct Q4_K_M. The ai-dev local_edit
+  # loader (mcp/local_edit_mcp.py) starts it with llama-server on 127.0.0.1:8084 when a tool needs it and unloads it
+  # after idle. On the MacBooks (local.llamaServer.onDemand30b) it is the only local model; the Mac mini keeps
+  # the always-on 9B on port 8080.
+  model30b = {
+    hfRepo = "lmstudio-community/Qwen3-Coder-30B-A3B-Instruct-GGUF";
+    file = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf";
+    sizeBytes = 18632186176;
+    sha256 = "79ad15a5ee3caddc3f4ff0db33a14454a5a3eb503d7fa1c1e35feafc579de486";
   };
 
   mkDownloader =
@@ -95,7 +95,7 @@ let
       fi
     '';
   modelDownloader = mkDownloader "local" model;
-  gptOssDownloader = mkDownloader "gptOss" gptOssModel;
+  downloader30b = mkDownloader "coder30b" model30b;
 
   serverLauncher = pkgs.writeShellScript "llama-server-local-launcher" ''
     #!/usr/bin/env bash
@@ -152,54 +152,77 @@ in
     description = "Overrides the context window from .config/llama/profile.sh for this host.";
   };
 
-  config = {
-    environment.systemPackages = [ pkgs.llama-cpp ];
-
-    # gpc/gpa/gpr, aistack and opencode read these. The ${VAR:-default} form in
-    # .zshrc_envvars_insecure is a fallback for hosts without this module; this
-    # value wins because /etc/zshenv is sourced first. Loopback by name, never a
-    # LAN address: _validate_llamacpp rejects any other host.
-    environment.variables = {
-      LLAMA_CPP_HOST = lib.mkForce "http://${bindHost}:${toString port}";
-      LOCAL_LLM_MODEL = modelAlias;
-      # gpt-oss local_edit model (absent on hosts below 24 GB; the tool reports it is unavailable)
-      LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${gptOssModel.file}";
-    };
-
-    # Must be `postActivation` (via lib.mkAfter, which merges with the other
-    # modules' text): nix-darwin only embeds a hardcoded list of activationScripts
-    # names in the built `activate`, so any other key evaluates fine in `nix eval`
-    # and then never runs. Activation runs as root, so the user's HOME needs
-    # `sudo --set-home -u`.
-    system.activationScripts.postActivation.text = lib.mkAfter ''
-      sudo --set-home -u ${username} bash <<'USERSCRIPT'
-      mkdir -p "$HOME/.models"
-      nohup bash -c '${modelDownloader}; ${gptOssDownloader}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
-      disown
-      echo "[llama-model-downloader-local] Model check running in background -- tail ~/.models/download.log"
-      USERSCRIPT
-    '';
-
-    # A LaunchDaemon with UserName (not a user agent), so it starts at boot on the
-    # headless desktop as well as at login on the laptops. KeepAlive restarts it
-    # after a crash; until the model file exists the launcher exits 1 and launchd
-    # retries (ThrottleInterval keeps that from spinning).
-    launchd.daemons.llama-server-local = {
-      serviceConfig = {
-        ProgramArguments = [
-          "/bin/bash"
-          "${serverLauncher}"
-        ];
-        EnvironmentVariables = {
-          HOME = "/Users/${username}";
-        };
-        UserName = username;
-        KeepAlive = true;
-        RunAtLoad = true;
-        ThrottleInterval = 30;
-        StandardOutPath = "/tmp/llama-server-local.log";
-        StandardErrorPath = "/tmp/llama-server-local.error.log";
-      };
-    };
+  options.local.llamaServer.onDemand30b = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = "MacBook mode: no always-on 9B daemon; the ai-dev local_edit loader serves the Qwen3-Coder-30B on demand (127.0.0.1:8084)";
   };
+
+  config = lib.mkMerge [
+    {
+      # The local_edit loader needs llama-server on every host.
+      environment.systemPackages = [ pkgs.llama-cpp ];
+    }
+
+    (lib.mkIf (!cfg.onDemand30b) {
+      # gpc/gpa/gpr, aistack and opencode read these. The ${VAR:-default} form in
+      # .zshrc_envvars_insecure is a fallback for hosts without this module; this
+      # value wins because /etc/zshenv is sourced first. Loopback by name, never a
+      # LAN address: _validate_llamacpp rejects any other host.
+      environment.variables = {
+        LLAMA_CPP_HOST = lib.mkForce "http://${bindHost}:${toString port}";
+        LOCAL_LLM_MODEL = modelAlias;
+      };
+
+      # Must be `postActivation` (via lib.mkAfter, which merges with the other
+      # modules' text): nix-darwin only embeds a hardcoded list of activationScripts
+      # names in the built `activate`, so any other key evaluates fine in `nix eval`
+      # and then never runs. Activation runs as root, so the user's HOME needs
+      # `sudo --set-home -u`.
+      system.activationScripts.postActivation.text = lib.mkAfter ''
+        sudo --set-home -u ${username} bash <<'USERSCRIPT'
+        mkdir -p "$HOME/.models"
+        nohup bash -c '${modelDownloader}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
+        disown
+        echo "[llama-model-downloader-local] Model check running in background -- tail ~/.models/download.log"
+        USERSCRIPT
+      '';
+
+      # A LaunchDaemon with UserName (not a user agent), so it starts at boot on the
+      # headless desktop as well as at login on the laptops. KeepAlive restarts it
+      # after a crash; until the model file exists the launcher exits 1 and launchd
+      # retries (ThrottleInterval keeps that from spinning).
+      launchd.daemons.llama-server-local = {
+        serviceConfig = {
+          ProgramArguments = [
+            "/bin/bash"
+            "${serverLauncher}"
+          ];
+          EnvironmentVariables = {
+            HOME = "/Users/${username}";
+          };
+          UserName = username;
+          KeepAlive = true;
+          RunAtLoad = true;
+          ThrottleInterval = 30;
+          StandardOutPath = "/tmp/llama-server-local.log";
+          StandardErrorPath = "/tmp/llama-server-local.error.log";
+        };
+      };
+    })
+
+    (lib.mkIf cfg.onDemand30b {
+      # Qwen3-Coder-30B local_edit model (loaded on demand by the ai-dev local_edit loader)
+      environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${model30b.file}";
+
+      system.activationScripts.postActivation.text = lib.mkAfter ''
+        sudo --set-home -u ${username} bash <<'USERSCRIPT'
+        mkdir -p "$HOME/.models"
+        nohup bash -c '${downloader30b}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
+        disown
+        echo "[llama-model-downloader-coder30b] Model check running in background -- tail ~/.models/download.log"
+        USERSCRIPT
+      '';
+    })
+  ];
 }

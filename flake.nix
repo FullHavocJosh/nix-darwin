@@ -33,13 +33,7 @@
           ./nix-modules/macos/laptop.nix
           ./nix-modules/macos/timemachine-exclusions.nix
           ./nix-modules/macos/llamacpp-local.nix
-          ./nix-modules/macos/llama-fallback-local.nix
-          {
-            local.llamaFallback = {
-              enable = true;
-              ctxSize = 32768;
-            };
-          } # MacBookM2Pro fallback tier
+          { local.llamaServer.onDemand30b = true; } # MacBook: only the on-demand Qwen3-Coder-30B (loader, 127.0.0.1:8084); no always-on 9B
           ./nix-modules/macos/lumo.nix # loopback only, own keys and sign-in (local.lumo.lan defaults to false)
           ./nix-modules/macos/clipcascade.nix
           { local.clipcascade.enable = true; }
@@ -89,13 +83,7 @@
           ./nix-modules/macos/clipcascade.nix
           # { local.clipcascade.enable = true; } # uncomment to enable once company policy allows syncing the work clipboard to clip.rollet.family
           ./nix-modules/macos/llamacpp-local.nix
-          ./nix-modules/macos/llama-fallback-local.nix
-          {
-            local.llamaFallback = {
-              enable = true;
-              ctxSize = 40960;
-            };
-          } # MacBookM3Pro fallback tier
+          { local.llamaServer.onDemand30b = true; } # MacBook: only the on-demand Qwen3-Coder-30B (loader, 127.0.0.1:8084); no always-on 9B
           nix-homebrew.darwinModules.nix-homebrew
         ];
       };
