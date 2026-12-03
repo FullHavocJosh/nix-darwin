@@ -43,3 +43,7 @@ if [ -z "${LOCAL_EDIT_MODEL_FILE:-}" ]; then
   export LOCAL_LLM_MODEL="qwen/qwen3.5-9b"
 fi
 
+# gpa and gpr review runs on this host's own local model, not the llm.rollet.family
+# gateway, because the review is a small quick call; set to on to review on the gateway again.
+export AISTACK_REVIEW_GATEWAY=off
+
