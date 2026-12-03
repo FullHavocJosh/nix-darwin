@@ -148,12 +148,13 @@ Defined in `flake.nix`:
 #### Shared (all macOS profiles, via `packages-tui.nix`)
 
 - **llama-server** launchd daemon (`macos_desktop` only): serves `qwen/qwen3.5-9b` (Qwen3.5-9B Q4_K_M GGUF) on `127.0.0.1:8080` only; the bind address is hard-coded and `_validate_llamacpp` rejects any other `LLAMA_CPP_HOST`. Used for gpc/gpa/gpr and opencode. The GGUF is downloaded to `~/.models` (sha256-verified) on `darwin-rebuild switch`. No LM Studio, no LM Link: no device calls another device's model, except that the Mini's 9B is reachable only through the authenticated reviewer proxy below. The Mac mini runs 65536 tokens of context via `local.llamaServer.ctxSize` in `flake.nix`; other desktop hosts use the profile default from `.config/llama/profile.sh`.
-- **MacBooks (30B only, on demand)**: on `macos_laptop` and `macos_work` (`local.llamaServer.onDemand30b = true`) there is no always-on 9B daemon and no 9B download. The only local model is Qwen3-Coder-30B-A3B-Instruct Q4_K_M (`lmstudio-community/Qwen3-Coder-30B-A3B-Instruct-GGUF`, 18632186176 bytes), downloaded sha256-verified to `~/.models` on `darwin-rebuild switch` (log `~/.models/download.log`). The ai-dev `local_edit` loader serves it as a user process (no sudo) on `127.0.0.1:8084`, alias `qwen3-coder-30b-a3b`, unloads it after 120 s idle, and loads it at first use (about 25 s), not at login. `LLAMA_CPP_HOST` and `LOCAL_LLM_MODEL` are unset there. Checks:
+- **MacBooks (on-demand models)**: on `macos_laptop` and `macos_work` (`local.llamaServer.onDemand30b = true`) there is no always-on 9B daemon and no 9B download. There are two models downloaded sha256-verified to `~/.models` on `darwin-rebuild switch`: the Coder model Qwen3-Coder-30B-A3B-Instruct Q4_K_M (`lmstudio-community/Qwen3-Coder-30B-A3B-Instruct-GGUF`, 18632186176 bytes) exported as `LOCAL_EDIT_MODEL_FILE` (log `~/.models/download.log`), and the build model Qwen3.6-35B-A3B UD-Q4_K_XL (`unsloth/Qwen3.6-35B-A3B-GGUF`, 22360456160 bytes) exported as `LOCAL_BUILD_MODEL_FILE`. The ai-dev loader change that serves the build model (Qwen3.6) as the build role (plan/build with thinking, local_edit, port 8084) and moves the Coder to the review role (gpa/gprr, port 8085), with only one model loaded at a time and reviews preempting builds, is planned in ai-dev (RFC `~/.ai/rfcs/2026-12-03-two-role-local-models.md`); until it lands the loader still serves only the Coder on 8084. Checks:
 
 ```sh
 curl -s 127.0.0.1:8084/v1/models                       # empty or refused when idle
 python3 "$AI_DEV_HOME/mcp/local_edit_mcp.py" --ensure  # load it
 lsof -nP -iTCP:8084 -sTCP:LISTEN
+ls -l ~/.models/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf   # 22360456160 bytes once downloaded
 ```
 
 #### Reviewer proxy (MacMiniM1 only)
