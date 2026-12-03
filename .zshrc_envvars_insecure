@@ -35,6 +35,11 @@ export AWS_PROFILE="services"
 # llamacpp-local.nix's environment.variables): a ${VAR:-default} here kept a stale
 # http://localhost:1234 from a pre-rebuild shell, and aistack then failed against
 # the removed LM Studio port.
-export LLAMA_CPP_HOST="http://127.0.0.1:8080"
-export LOCAL_LLM_MODEL="qwen/qwen3.5-9b"
+# On the MacBooks LOCAL_EDIT_MODEL_FILE is set, so LLAMA_CPP_HOST and
+# LOCAL_LLM_MODEL stay unset and the shell helpers use the on-demand 30B on
+# 127.0.0.1:8084; other hosts keep the 9B on 8080.
+if [ -z "${LOCAL_EDIT_MODEL_FILE:-}" ]; then
+  export LLAMA_CPP_HOST="http://127.0.0.1:8080"
+  export LOCAL_LLM_MODEL="qwen/qwen3.5-9b"
+fi
 
