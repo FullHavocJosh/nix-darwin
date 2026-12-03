@@ -44,6 +44,16 @@ let
     sha256 = "79ad15a5ee3caddc3f4ff0db33a14454a5a3eb503d7fa1c1e35feafc579de486";
   };
 
+  # The on-demand build-role model (plan/build with thinking via pi, and local_edit)
+  # that the ai-dev loader serves on 127.0.0.1:8084, while Qwen3-Coder becomes the
+  # review model for gpa/gprr.
+  modelBuild = {
+    hfRepo = "unsloth/Qwen3.6-35B-A3B-GGUF";
+    file = "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf";
+    sizeBytes = 22360456160;
+    sha256 = "707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450";
+  };
+
   mkDownloader =
     name: model:
     pkgs.writeShellScript "llama-model-downloader-${name}" ''
@@ -73,7 +83,9 @@ let
       fi
 
       # Hashing several GB takes a few seconds; only do it when the size already matches.
-      SIZE=$(stat -f %z "$DEST" 2>/dev/null || echo 0)
+      # activation puts GNU coreutils first on PATH, where -f means filesystem status,
+      # so the size check always failed and every rebuild re-requested the file.
+      SIZE=$(/usr/bin/stat -f %z "$DEST" 2>/dev/null || echo 0)
       if [ "$SIZE" = "${toString model.sizeBytes}" ] && verify; then
         log "${model.file}: present and verified -- skipping"
         exit 0
@@ -96,6 +108,7 @@ let
     '';
   modelDownloader = mkDownloader "local" model;
   downloader30b = mkDownloader "coder30b" model30b;
+  downloaderBuild = mkDownloader "build" modelBuild;
 
   serverLauncher = pkgs.writeShellScript "llama-server-local-launcher" ''
     #!/usr/bin/env bash
@@ -214,13 +227,14 @@ in
     (lib.mkIf cfg.onDemand30b {
       # Qwen3-Coder-30B local_edit model (loaded on demand by the ai-dev local_edit loader)
       environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${model30b.file}";
+      environment.variables.LOCAL_BUILD_MODEL_FILE = "/Users/${username}/.models/${modelBuild.file}";
 
       system.activationScripts.postActivation.text = lib.mkAfter ''
         sudo --set-home -u ${username} bash <<'USERSCRIPT'
         mkdir -p "$HOME/.models"
-        nohup bash -c '${downloader30b}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
+        nohup bash -c '${downloader30b}; ${downloaderBuild}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
         disown
-        echo "[llama-model-downloader-coder30b] Model check running in background -- tail ~/.models/download.log"
+        echo "[llama-model-downloader] Coder-30B and Qwen3.6-35B checks running in background -- tail ~/.models/download.log"
         USERSCRIPT
       '';
     })
