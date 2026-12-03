@@ -461,11 +461,13 @@ All automatically installed via nix-darwin/package managers:
 
 ### Gateway review and the pi role models
 
-`gpa` and `gpr` review on the `llm.rollet.family` gateway first: `_run_aider_local` sends only the review call
+`gpa` and `gpr` review on this host's local model by default (`AISTACK_REVIEW_GATEWAY=off` is exported in
+`.zshrc_envvars_insecure`). With `AISTACK_REVIEW_GATEWAY=on` in the shell they review on the `llm.rollet.family`
+gateway instead: `_run_aider_local` sends only the review call
 (`local-coder-review`) to `/auto/v1` with model `auto-review` when `GET /auto/v1/tiers` shows a healthy review
 backend (Cait's G14, then the Mac mini M1). Commit messages, plans, judge and secrets calls stay on the loopback
 llama-server, and the review falls back to loopback when the gateway is down, answers an error (not a timeout) or no
-key resolves. `AISTACK_REVIEW_GATEWAY=off` keeps everything local. The key resolves from `AISTACK_GATEWAY_KEY`, the file
+key resolves. The key resolves from `AISTACK_GATEWAY_KEY`, the file
 `~/.config/llm-gateway/key` (0600), Doppler `LLM_KEY_<LLM_DEVICE>` (for example `LLM_DEVICE=macbook-m3pro`), then
 `LLM_PUBLIC_API_KEY`. A device outside the LAN, such as the M3 Pro, needs only the key file and the gateway URL. The key
 never appears on a command line: curl reads it from stdin and aider from the environment.
