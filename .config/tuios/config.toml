@@ -369,7 +369,7 @@ subagent_collapse = "collapsed"
 show_glyphs = true
 file_icons = true
 file_icon_colors = true
-group_main = true
+group_main = false
 
 # The two Macs link to each other (dev, peerdev); each Mac also lists itself, which tuios only holds as an idle link.
 [hosts.macmini]
