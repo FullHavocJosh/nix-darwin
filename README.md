@@ -461,9 +461,8 @@ All automatically installed via nix-darwin/package managers:
 
 ### Gateway review and the pi role models
 
-`gpa` and `gpr` review on this host's local model by default (`AISTACK_REVIEW_GATEWAY=off` is exported in
-`.zshrc_envvars_insecure`). With `AISTACK_REVIEW_GATEWAY=on` in the shell they review on the `llm.rollet.family`
-gateway instead: `_run_aider_local` sends only the review call
+`gpa` and `gpr` review on this host's local model by default. With `AISTACK_REVIEW_GATEWAY=on` in the shell they review on the
+`llm.rollet.family` gateway instead: `_run_aider_local` sends only the review call
 (`local-coder-review`) to `/auto/v1` with model `auto-review` when `GET /auto/v1/tiers` shows a healthy review
 backend (Cait's G14, then the Mac mini M1). Commit messages, plans, judge and secrets calls stay on the loopback
 llama-server, and the review falls back to loopback when the gateway is down, answers an error (not a timeout) or no
