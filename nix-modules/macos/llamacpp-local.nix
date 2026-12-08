@@ -140,6 +140,7 @@ let
       --port "${toString port}" \
       --ctx-size "$LLAMA_CTX_SIZE" \
       --parallel 1 \
+      --metrics \
       --jinja \
       --n-gpu-layers 99 \
       --flash-attn on \
