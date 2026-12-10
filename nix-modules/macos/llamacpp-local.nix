@@ -33,7 +33,7 @@ let
   # one slot (--parallel 1) gets the whole window. Same file the shell helpers source.
   profileFile = pkgs.writeText "llama-profile.sh" (builtins.readFile ../../.config/llama/profile.sh);
 
-  # The only local model on the MacBooks (local.llamaServer.onDemand30b): Qwen3.6-35B-A3B UD-Q4_K_XL. The ai-dev
+  # The only local model on the MacBooks (local.llamaServer.onDemand9b): Qwen3.5-9B-Q4_K_M. The ai-dev
   # loader starts it with llama-server on 127.0.0.1:8084 when a tool needs it and unloads it after idle; it serves
   # plan and build (thinking on, pi) and local_edit, gpa and gprr (thinking off per request). The Mac mini keeps
   # the always-on 9B on port 8080.
@@ -42,6 +42,7 @@ let
     file = "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf";
     sizeBytes = 22360456160;
     sha256 = "707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450";
+    minRamGb = 24;
   };
 
   mkDownloader =
@@ -97,7 +98,6 @@ let
       fi
     '';
   modelDownloader = mkDownloader "local" model;
-  downloaderBuild = mkDownloader "build" modelBuild;
 
   serverLauncher = pkgs.writeShellScript "llama-server-local-launcher" ''
     #!/usr/bin/env bash
@@ -155,10 +155,10 @@ in
     description = "Overrides the context window from .config/llama/profile.sh for this host.";
   };
 
-  options.local.llamaServer.onDemand30b = lib.mkOption {
+  options.local.llamaServer.onDemand9b = lib.mkOption {
     type = lib.types.bool;
     default = false;
-    description = "MacBook mode: no always-on 9B daemon; the ai-dev loader serves Qwen3.6-35B-A3B on demand (127.0.0.1:8084) for every local role";
+    description = "MacBook mode: no always-on 9B daemon; the ai-dev loader serves Qwen3.5-9B-Q4_K_M on demand (127.0.0.1:8084) for every local role";
   };
 
   config = lib.mkMerge [
@@ -167,7 +167,7 @@ in
       environment.systemPackages = [ pkgs.llama-cpp ];
     }
 
-    (lib.mkIf (!cfg.onDemand30b) {
+    (lib.mkIf (!cfg.onDemand9b) {
       # gpc/gpa/gpr, aistack and opencode read these. The ${VAR:-default} form in
       # .zshrc_envvars_insecure is a fallback for hosts without this module; this
       # value wins because /etc/zshenv is sourced first. Loopback by name, never a
@@ -214,15 +214,15 @@ in
       };
     })
 
-    (lib.mkIf cfg.onDemand30b {
+    (lib.mkIf cfg.onDemand9b {
       # One local model for every role (loaded on demand by the ai-dev loader); LOCAL_EDIT_MODEL_FILE keeps its name for the loader and shell helpers
-      environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${modelBuild.file}";
+      environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${model.file}";
       environment.variables.LOCAL_BUILD_MODEL_FILE = "/Users/${username}/.models/${modelBuild.file}";
 
       system.activationScripts.postActivation.text = lib.mkAfter ''
         sudo --set-home -u ${username} bash <<'USERSCRIPT'
         mkdir -p "$HOME/.models"
-        nohup bash -c '${downloaderBuild}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
+        nohup bash -c '${modelDownloader}' </dev/null >>"$HOME/.models/download.log" 2>&1 &
         disown
         echo "[llama-model-downloader-build] Model check running in background -- tail ~/.models/download.log"
         USERSCRIPT
