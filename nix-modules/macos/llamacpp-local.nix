@@ -37,13 +37,6 @@ let
   # loader starts it with llama-server on 127.0.0.1:8084 when a tool needs it and unloads it after idle; it serves
   # plan and build (thinking on, pi) and local_edit, gpa and gprr (thinking off per request). The Mac mini keeps
   # the always-on 9B on port 8080.
-  modelBuild = {
-    hfRepo = "unsloth/Qwen3.6-35B-A3B-GGUF";
-    file = "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf";
-    sizeBytes = 22360456160;
-    sha256 = "707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450";
-    minRamGb = 24;
-  };
 
   mkDownloader =
     name: model:
@@ -217,7 +210,7 @@ in
     (lib.mkIf cfg.onDemand9b {
       # One local model for every role (loaded on demand by the ai-dev loader); LOCAL_EDIT_MODEL_FILE keeps its name for the loader and shell helpers
       environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${model.file}";
-      environment.variables.LOCAL_BUILD_MODEL_FILE = "/Users/${username}/.models/${modelBuild.file}";
+      environment.variables.LOCAL_BUILD_MODEL_FILE = "/Users/${username}/.models/${model.file}";
 
       system.activationScripts.postActivation.text = lib.mkAfter ''
         sudo --set-home -u ${username} bash <<'USERSCRIPT'
