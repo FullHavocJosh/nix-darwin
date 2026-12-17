@@ -9,6 +9,7 @@ are links into the nix-darwin repo (`.config/ai/`); everything else here is loca
 - `handoffs/YYYY-MM-DD-slug/`: `/aidev-handoff` plans (`prd.json`, `verify.json`). Any model writes.
 - `ainfo/<project>-<hash>/`: ainfo state, transcripts and `advice-NNN.md`.
 - `aidev/<project>-<hash>/`: aidev plans, runs, reviews, questions and progress.
+- `struggles/`: YYYY-MM.jsonl struggle log format, who writes.
 - `ai/`: ai's pi agent dir and `claude-sessions.json`.
 - `cache/<tool>/`: pi agent dirs, the local-edit server and locks, aider history.
 - `guard/`: advisor on/off flags, the refusal log, edit-router counters. Only the hooks write here.
