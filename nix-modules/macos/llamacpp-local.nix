@@ -48,6 +48,9 @@ let
       LOG="$MODELS_DIR/download.log"
       LOG_PREFIX="[llama-model-downloader-${name}]"
       DEST="$MODELS_DIR/${model.file}"
+      # Stable name for the verified model: LOCAL_*_MODEL_FILE name this link, not the file, so a process that
+      # started before a model change (a Claude Code session, a tuios pane) still finds the current model.
+      LINK="$MODELS_DIR/local.gguf"
 
       mkdir -p "$MODELS_DIR"
       log() {
@@ -58,6 +61,11 @@ let
 
       verify() {
         [ -f "$DEST" ] && [ "$(/usr/bin/shasum -a 256 "$DEST" | cut -d' ' -f1)" = "${model.sha256}" ]
+      }
+
+      # Relative target, so the link survives a moved home; -n replaces an existing link instead of following it.
+      link_current() {
+        /bin/ln -sfn "${model.file}" "$LINK" && log "local.gguf -> ${model.file}"
       }
 
       RAM_GB=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824 ))
@@ -72,6 +80,7 @@ let
       SIZE=$(/usr/bin/stat -f %z "$DEST" 2>/dev/null || echo 0)
       if [ "$SIZE" = "${toString model.sizeBytes}" ] && verify; then
         log "${model.file}: present and verified -- skipping"
+        link_current
         exit 0
       fi
 
@@ -84,6 +93,7 @@ let
       fi
       if verify; then
         log "${model.file}: download complete, sha256 verified"
+        link_current
       else
         log "ERROR: ${model.file}: sha256 mismatch -- removing it"
         rm -f "$DEST"
@@ -208,9 +218,11 @@ in
     })
 
     (lib.mkIf cfg.onDemand9b {
-      # One local model for every role (loaded on demand by the ai-dev loader); LOCAL_EDIT_MODEL_FILE keeps its name for the loader and shell helpers
-      environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/${model.file}";
-      environment.variables.LOCAL_BUILD_MODEL_FILE = "/Users/${username}/.models/${model.file}";
+      # One local model for every role (loaded on demand by the ai-dev loader); LOCAL_EDIT_MODEL_FILE keeps its name for the loader and shell helpers.
+      # Both name the link the downloader keeps on the verified model, never the file: a model change moves the link,
+      # so shells and sessions started before the rebuild keep working.
+      environment.variables.LOCAL_EDIT_MODEL_FILE = "/Users/${username}/.models/local.gguf";
+      environment.variables.LOCAL_BUILD_MODEL_FILE = "/Users/${username}/.models/local.gguf";
 
       system.activationScripts.postActivation.text = lib.mkAfter ''
         sudo --set-home -u ${username} bash <<'USERSCRIPT'
