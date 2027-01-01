@@ -2,23 +2,18 @@
 -- Ported from .config/aerospace/aerospace.toml. Workspace names are numbers so Option+1..9 reach them;
 -- displayName keeps the old names. Hotkeys are not set here: OmniWM defaults apply until chosen.
 local settings: OmniWMSettings = {
-    -- 8 matches the margin macOS Sequoia adds to tiled windows (reported as about 8, not documented by Apple).
     -- outer.top is measured from the physical screen top and OmniWM subtracts the menu bar first (clamped at 0), so it is
-    -- menu bar (39 on the M2 Pro 14", from NSScreen) + 8. fullscreenUsesOuterGaps makes a lone window (singleWindowFit
+    -- menu bar (39 on the M2 Pro 14", from NSScreen) + 8. Screen edges are 8. fullscreenUsesOuterGaps makes a lone window (singleWindowFit
     -- "fill") keep the outer gaps too.
     gaps = {
-        -- The border adds about 3.5 pt between windows (11.5 pt measured at 8), so 12.5 gives about 16 pt: two macOS-style
-        -- 8 pt margins side by side (an assumption, not measured on macOS tiling). Screen edges stay 8.
-        size = 12.5,
+        -- The gap between windows equals size in points (measured at 40); 16 is two 8 pt macOS-style margins side by side.
+        size = 16,
         fullscreenUsesOuterGaps = true,
         outer = { left = 8, right = 8, top = 47, bottom = 8 },
     },
     -- Focused-window border: Catppuccin Mocha Mauve (#cba6f7) to Blue (#89b4fa). The dark variant falls back to this.
     borders = {
-        -- Width 1 is the minimum.
-        width = 1,
-        -- The glow widened the gap between windows from 11.5 pt to 18.5 pt (measured), so it stays off.
-        glow = { enabled = false, radius = 16, opacity = 0.7 },
+        -- Solid gradient at the default width; no glow.
         gradient = {
             enabled = true,
             direction = "topLeftToBottomRight",
