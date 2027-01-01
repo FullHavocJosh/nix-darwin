@@ -7,8 +7,9 @@ local settings: OmniWMSettings = {
     -- menu bar (39 on the M2 Pro 14", from NSScreen) + 8. fullscreenUsesOuterGaps makes a lone window (singleWindowFit
     -- "fill") keep the outer gaps too.
     gaps = {
-        -- 4.5 because the border adds about 3.5 pt of clearance between windows (11.5 pt measured at 8); retune if it does not add up.
-        size = 4.5,
+        -- The border adds about 3.5 pt between windows (11.5 pt measured at 8), so 12.5 gives about 16 pt: two macOS-style
+        -- 8 pt margins side by side (an assumption, not measured on macOS tiling). Screen edges stay 8.
+        size = 12.5,
         fullscreenUsesOuterGaps = true,
         outer = { left = 8, right = 8, top = 47, bottom = 8 },
     },
