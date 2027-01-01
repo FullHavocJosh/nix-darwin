@@ -1,0 +1,12 @@
+return {
+    profile = "default",
+    profiles = {
+        default = {
+            -- The bar is the OmniShell one, so its height comes from this profile (shipped default 32), not settings.luau.
+            -- 38 pt is the notch height on the M2 Pro 14" (NSScreen safeAreaInsets.top); the menu bar is 39.
+            workspaceBar = {
+                height = 38,
+            },
+        },
+    },
+}
