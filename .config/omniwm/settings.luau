@@ -1,6 +1,6 @@
 --!strict
 -- Ported from .config/aerospace/aerospace.toml. Workspace names are numbers so Option+1..9 reach them;
--- displayName keeps the old names. Hotkeys are not set here: OmniWM defaults apply until chosen.
+-- displayName is the one-character label the bar shows: D W C A N, then 1 2 3 4 5 for the second monitor (the keys Option+1..5 that reach them). Hotkeys are not set here: OmniWM defaults apply until chosen.
 local settings: OmniWMSettings = {
     -- outer.top is measured from the physical screen top and OmniWM subtracts the menu bar first (clamped at 0), so it is
     -- menu bar (39 on the M2 Pro 14", from NSScreen) + 8. Screen edges are 8. fullscreenUsesOuterGaps makes a lone window (singleWindowFit
@@ -36,70 +36,70 @@ local settings: OmniWMSettings = {
         {
             id = "9021367B-2C79-4DBB-9584-D4ABC0B621E4",
             name = "1",
-            displayName = "Development",
+            displayName = "D",
             layoutType = "dwindle",
             monitorAssignment = { type = "main" },
         },
         {
             id = "2870F2F8-9646-4109-9725-7182EBBA96D0",
             name = "2",
-            displayName = "Browser",
+            displayName = "W",
             layoutType = "dwindle",
             monitorAssignment = { type = "main" },
         },
         {
             id = "07B526B3-4E0E-43BB-A78A-9F70B6DEA780",
             name = "3",
-            displayName = "Communication",
+            displayName = "C",
             layoutType = "dwindle",
             monitorAssignment = { type = "main" },
         },
         {
             id = "B090DCC9-7F9E-4637-89F0-8BA032B04948",
             name = "4",
-            displayName = "Audio-Video",
+            displayName = "A",
             layoutType = "dwindle",
             monitorAssignment = { type = "main" },
         },
         {
             id = "9F83EC48-6B60-4B10-BA2C-A1AA4DE20FED",
             name = "5",
-            displayName = "Nix-Darwin",
+            displayName = "N",
             layoutType = "dwindle",
             monitorAssignment = { type = "main" },
         },
         {
             id = "B6A3CD25-11F3-4AA4-B179-B0D08D36C6CB",
             name = "6",
-            displayName = "1st-Workspace",
+            displayName = "1",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
         {
             id = "E9044BAB-0975-4BC8-9DCF-A1D4854EEC18",
             name = "7",
-            displayName = "2nd-Workspace",
+            displayName = "2",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
         {
             id = "11FB4612-0E21-4D06-B47B-C917BF1F6108",
             name = "8",
-            displayName = "3rd-Workspace",
+            displayName = "3",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
         {
             id = "014C19BB-F874-40E4-8FB4-A230B678685C",
             name = "9",
-            displayName = "4th-Workspace",
+            displayName = "4",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
         {
             id = "0E08049C-02B0-49A0-B851-4E793A40AE5A",
             name = "10",
-            displayName = "5th-Workspace",
+            displayName = "5",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
