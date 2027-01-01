@@ -7,15 +7,18 @@ local settings: OmniWMSettings = {
     -- menu bar (39 on the M2 Pro 14", from NSScreen) + 8. fullscreenUsesOuterGaps makes a lone window (singleWindowFit
     -- "fill") keep the outer gaps too.
     gaps = {
-        size = 8,
+        -- The border adds about 3.5 pt between windows (11.5 pt measured at 8), so 12.5 gives about 16 pt: two macOS-style
+        -- 8 pt margins side by side (an assumption, not measured on macOS tiling). Screen edges stay 8.
+        size = 12.5,
         fullscreenUsesOuterGaps = true,
         outer = { left = 8, right = 8, top = 47, bottom = 8 },
     },
     -- Focused-window border: Catppuccin Mocha Mauve (#cba6f7) to Blue (#89b4fa). The dark variant falls back to this.
     borders = {
-        -- Width 1 is the minimum; the glow carries the look and inherits the gradient colours.
+        -- Width 1 is the minimum.
         width = 1,
-        glow = { enabled = true, radius = 16, opacity = 0.7 },
+        -- The glow widened the gap between windows from 11.5 pt to 18.5 pt (measured), so it stays off.
+        glow = { enabled = false, radius = 16, opacity = 0.7 },
         gradient = {
             enabled = true,
             direction = "topLeftToBottomRight",
