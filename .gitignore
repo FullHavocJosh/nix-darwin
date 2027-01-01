@@ -237,3 +237,7 @@ node_modules/
 package-lock.js*
 .config/opencode/bun.lock
 *.tuios.bak
+
+# OmniWM writes these into ~/.config/omniwm, which stow links to this repo
+.config/omniwm/omniwm-config.d.luau
+.config/omniwm/shell/
