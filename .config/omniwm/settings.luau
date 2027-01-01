@@ -11,6 +11,11 @@ local settings: OmniWMSettings = {
         fullscreenUsesOuterGaps = true,
         outer = { left = 8, right = 8, top = 47, bottom = 8 },
     },
+    -- Bar as tall as the notch: NSScreen safeAreaInsets.top is 38 pt on the M2 Pro 14" (default is 24). It overlaps the
+    -- menu bar, so it reserves no layout space; outer.top above still clears the 39 pt menu bar.
+    workspaceBar = {
+        height = 38,
+    },
     -- Focused-window border: Catppuccin Mocha Mauve (#cba6f7) to Blue (#89b4fa). The dark variant falls back to this.
     borders = {
         -- Solid gradient at the default width; no glow.
