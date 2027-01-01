@@ -22,5 +22,12 @@
         f.write('\n')
     "
         chown ${config.system.primaryUser} "$TRUST_FILE"
+
+        # Upgrades leave orphaned dependencies, and cleanup = "check" aborts on them. brew autoremove
+        # removes one layer per run, so repeat until a dry run lists nothing (at most 5 layers).
+        for _ in 1 2 3 4 5; do
+          [ -z "$(sudo -u ${config.system.primaryUser} HOME="$USER_HOME" /opt/homebrew/bin/brew autoremove --dry-run 2>/dev/null)" ] && break
+          sudo -u ${config.system.primaryUser} HOME="$USER_HOME" /opt/homebrew/bin/brew autoremove || break
+        done
   '';
 }
