@@ -295,6 +295,10 @@ enabled = true
 herdr_protocol = "off"
 # off: the SessionStart hook tells agents not to rename their pane or session.
 name_hint = "off"
+# A chain of agents may start agents down to this depth (a pane opened outside every pane is 0, each agent it starts
+# is one deeper). The daemon refuses a start-agent, fan or new-worktree past it. Our chain is about 3 to 4 deep, so 6 only
+# stops runaway recursion. A higher value in the file waits for `tuios config apply`.
+max_depth = 6
 view_list = "column"
 
 [agents.permissions]
