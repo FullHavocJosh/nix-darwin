@@ -4,13 +4,8 @@
 -- Only chords the docs show are used; one bad chord rejects this whole file. Option+arrows,
 -- Option+Shift+arrows (focus, move) already match aerospace as OmniWM defaults.
 --
--- Not ported yet, because the docs do not show their chord names (try after the first launch):
---   alt-tab          omniwm.cmd.switchWorkspace("back-and-forth")  (default is Control+Option+Tab)
---   alt-shift-tab    move workspace to the other monitor (no "next" command exists)
---   alt-enter        new Ghostty window (Option+Return is OmniWM fullscreen by default)
---   alt-slash, alt-comma, alt-shift-equal, alt-shift-r, alt-shift-semicolon: aerospace layout, resize
---                    and service modes. OmniWM has toggle-workspace-layout (Option+Shift+L),
---                    balance-sizes (Option+Shift+B) and Option+= / Option+- for resizing.
+-- Not ported: alt-shift-tab (no "move workspace to next monitor" command), alt-slash, alt-shift-r and
+-- alt-shift-semicolon (aerospace layout, resize and service modes; OmniWM has Option+= and Option+- to resize).
 
 local function bind(chord: string, action: any)
     omniwm.keymap.set(chord, action)
@@ -41,3 +36,9 @@ bind("Option+Z", omniwm.act.launch({ "/usr/bin/open", "-na", "/Applications/Zen.
 bind("Option+S", omniwm.act.launch({ "/usr/bin/open", "-na", "/Applications/Slack.app" }))
 bind("Option+E", omniwm.act.launch({ "/usr/bin/open", "-na", "/Applications/Element.app" }))
 bind("Option+V", omniwm.act.launch({ "/bin/sh", "-c", 'exec "$HOME/.config/aerospace/scripts/type-clipboard.sh"' }))
+
+-- alt-tab, alt-enter, alt-comma, alt-shift-equal. Chord names are the ones OmniWM itself writes.
+bind("Option+Tab", omniwm.cmd.switchWorkspace("back-and-forth"))
+bind("Option+Return", omniwm.act.launch({ "/usr/bin/osascript", "-e", 'tell application "Ghostty" to new window' }))
+bind("Option+Comma", omniwm.cmd.toggleWorkspaceLayout())
+bind("Option+Shift+Equal", omniwm.cmd.balanceSizes())
