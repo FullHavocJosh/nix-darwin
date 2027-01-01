@@ -56,7 +56,8 @@ nix-darwin/
 │   └── opnsense-routing.sh             # routing fix after plugging in the OPNsense LAN cable
 │
 ├── .config/                            # Application configurations (deployed via stow)
-│   ├── aerospace/                      # AeroSpace (macOS tiling WM)
+│   ├── aerospace/                      # AeroSpace config (replaced by OmniWM, kept for now)
+│   ├── omniwm/                         # OmniWM settings.luau (macOS tiling WM)
 │   ├── aistack/                        # rfcs only; the code moved to ai-dev
 │   ├── atuin/                          # Atuin shell history config
 │   ├── btop/                           # btop system monitor
@@ -538,7 +539,7 @@ The context window the gateway reports replaces the static one in `models.json`,
 
 ### Window Management
 
-- **AeroSpace** - macOS tiling window manager
+- **OmniWM** - macOS tiling window manager (replaced AeroSpace)
 
 ### Shell
 
@@ -652,9 +653,11 @@ stow -D . -t ~
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 ```
 
-**AeroSpace permissions:**
+**OmniWM permissions:**
 
-- Grant Accessibility permissions in System Settings → Privacy & Security
+- System Settings → Privacy & Security: allow OmniWM to control all apps (and Input Monitoring if shortcuts are blocked)
+- Desktop & Dock → Mission Control: turn "Displays have separate Spaces" ON, then log out and in
+- OmniWM Settings → General: enable "Start OmniWM at login"
 
 **nix-darwin errors:**
 
