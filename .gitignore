@@ -240,4 +240,5 @@ package-lock.js*
 
 # OmniWM writes these into ~/.config/omniwm, which stow links to this repo
 .config/omniwm/omniwm-config.d.luau
-.config/omniwm/shell/
+.config/omniwm/shell/*
+!.config/omniwm/shell/shell.luau
