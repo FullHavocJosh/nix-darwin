@@ -15,4 +15,20 @@ in
       exit 1
     fi
   '';
+
+  # ai-dev reads its URLs and hostnames from ~/.config/ai-dev; the shared copy lives in the
+  # private ai-info repo. Link it on every Mac so no host drifts onto placeholder defaults.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    if [ -d "${home}/ai-info/config/ai-dev" ]; then
+      if [ -L "${home}/.config/ai-dev" ] || [ ! -e "${home}/.config/ai-dev" ]; then
+        sudo -u ${config.system.primaryUser} mkdir -p "${home}/.config"
+        sudo -u ${config.system.primaryUser} ln -sfn "${home}/ai-info/config/ai-dev" "${home}/.config/ai-dev"
+      else
+        # A real directory may hold local edits: do not delete it.
+        echo "warning: ${home}/.config/ai-dev is not a symlink; move it aside to link ai-info/config/ai-dev" >&2
+      fi
+    else
+      echo "warning: ${home}/ai-info is missing; ai-dev config not linked" >&2
+    fi
+  '';
 }
