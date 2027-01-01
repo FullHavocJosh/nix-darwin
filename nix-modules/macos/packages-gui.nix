@@ -19,7 +19,6 @@
       "balenaetcher"
       "xykong/tap/flux-markdown"
       "insta360-link-controller"
-      "keepingyouawake"
       "neovide-app"
       "sf-symbols"
       "shottr"
