@@ -9,7 +9,10 @@
   homebrew = {
     enable = true;
     casks = [
-      "nikitabobko/tap/aerospace"
+      # Replaced by omniwm. The config stays in .config/aerospace for now. With cleanup = "check" (laptop),
+      # run `brew uninstall --cask aerospace` before darwin-rebuild or activation aborts on the unmanaged cask.
+      # "nikitabobko/tap/aerospace"
+      "omniwm"
       "zen"
       "helium-browser"
       "vlc"
