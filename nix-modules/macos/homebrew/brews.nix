@@ -42,7 +42,8 @@
   "neovim"
   "nixfmt"
   "node@22"
-  "opencode"
+  # The core formula lags (2.5.1 while the tap had 2.7.0); the two conflict, so uninstall `opencode` first.
+  "anomalyco/tap/opencode-v2"
   "opentofu"
   "podman"
   "prettier"
