@@ -6,6 +6,17 @@ local settings: OmniWMSettings = {
         size = 16,
         outer = { left = 16, right = 16, top = 16, bottom = 16 },
     },
+    -- Finger counts must not overlap, so only these fit: workspace swipe 3 (horizontal), Overview 4.
+    -- Column scrolling is Niri-only and every workspace here is dwindle. Window move and resize have
+    -- no free count left. macOS's own 3 and 4 finger gestures are already off in config/defaults.nix.
+    gestures = {
+        scrollEnabled = false,
+        workspaceSwipeEnabled = true,
+        workspaceSwipeFingerCount = 3,
+        workspaceSwipeAxis = "horizontal",
+        overviewGestureEnabled = true,
+        overviewGestureFingerCount = 4,
+    },
     workspaces = {
         {
             id = "9021367B-2C79-4DBB-9584-D4ABC0B621E4",
