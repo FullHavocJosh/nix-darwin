@@ -1,6 +1,6 @@
 --!strict
 -- Ported from .config/aerospace/aerospace.toml. Workspace names are numbers so Option+1..9 reach them;
--- displayName is the one-character label the bar shows: D W C A N, then 6 7 8 9 0 for the second monitor. Hotkeys are not set here: OmniWM defaults apply until chosen.
+-- displayName is the one-character label the bar shows: D W C A N, then 1 2 3 4 5 for the second monitor (the keys Option+1..5 that reach them). Hotkeys are not set here: OmniWM defaults apply until chosen.
 local settings: OmniWMSettings = {
     -- outer.top is measured from the physical screen top and OmniWM subtracts the menu bar first (clamped at 0), so it is
     -- menu bar (39 on the M2 Pro 14", from NSScreen) + 8. Screen edges are 8. fullscreenUsesOuterGaps makes a lone window (singleWindowFit
@@ -71,35 +71,35 @@ local settings: OmniWMSettings = {
         {
             id = "B6A3CD25-11F3-4AA4-B179-B0D08D36C6CB",
             name = "6",
-            displayName = "6",
+            displayName = "1",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
         {
             id = "E9044BAB-0975-4BC8-9DCF-A1D4854EEC18",
             name = "7",
-            displayName = "7",
+            displayName = "2",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
         {
             id = "11FB4612-0E21-4D06-B47B-C917BF1F6108",
             name = "8",
-            displayName = "8",
+            displayName = "3",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
         {
             id = "014C19BB-F874-40E4-8FB4-A230B678685C",
             name = "9",
-            displayName = "9",
+            displayName = "4",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },
         {
             id = "0E08049C-02B0-49A0-B851-4E793A40AE5A",
             name = "10",
-            displayName = "0",
+            displayName = "5",
             layoutType = "dwindle",
             monitorAssignment = { type = "secondary" },
         },

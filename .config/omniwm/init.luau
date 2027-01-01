@@ -1,6 +1,6 @@
 -- The aerospace alt- bindings, ported. A shortcut here takes over any default with the same chord.
 -- Workspace numbers are the names in settings.luau: 1 D(ev), 2 W(eb), 3 C(hat),
--- 4 A(V), 5 N(ix), 6..10 labelled 6 7 8 9 0.
+-- 4 A(V), 5 N(ix), 6..10 labelled 1 2 3 4 5, after the Option+1..5 keys.
 -- Only chords the docs show are used; one bad chord rejects this whole file. Option+arrows,
 -- Option+Shift+arrows (focus, move) already match aerospace as OmniWM defaults.
 --
