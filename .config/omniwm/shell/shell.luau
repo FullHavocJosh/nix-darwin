@@ -6,6 +6,8 @@ return {
             -- 38 pt is the notch height on the M2 Pro 14" (NSScreen safeAreaInsets.top); the menu bar is 39.
             workspaceBar = {
                 height = 38,
+                -- Empty inactive workspaces leave the bar; Option+workspace still reaches them.
+                hideEmptyWorkspaces = true,
             },
         },
     },
