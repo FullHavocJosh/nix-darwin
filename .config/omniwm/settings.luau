@@ -3,9 +3,13 @@
 -- displayName keeps the old names. Hotkeys are not set here: OmniWM defaults apply until chosen.
 local settings: OmniWMSettings = {
     -- 8 matches the margin macOS Sequoia adds to tiled windows (reported as about 8, not documented by Apple).
+    -- outer.top is measured from the physical screen top and OmniWM subtracts the menu bar first (clamped at 0), so it is
+    -- menu bar (39 on the M2 Pro 14", from NSScreen) + 8. fullscreenUsesOuterGaps makes a lone window (singleWindowFit
+    -- "fill") keep the outer gaps too.
     gaps = {
         size = 8,
-        outer = { left = 8, right = 8, top = 8, bottom = 8 },
+        fullscreenUsesOuterGaps = true,
+        outer = { left = 8, right = 8, top = 47, bottom = 8 },
     },
     -- Focused-window border: Catppuccin Mocha Mauve (#cba6f7) to Blue (#89b4fa). The dark variant falls back to this.
     borders = {
