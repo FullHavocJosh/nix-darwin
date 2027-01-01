@@ -10,7 +10,7 @@
         /usr/bin/python3 -c "
     import json, os
     tf = '$TRUST_FILE'
-    taps = 'agavra/tap dopplerhq/cli gcenx/wine minio/stable music-assistant/tap nikitabobko/tap sableclient/sable seunggabi/tap slima4/claude-tui vitobotta/tap warrensbox/tap xykong/tap'.split()
+    taps = 'agavra/tap anomalyco/tap dopplerhq/cli gcenx/wine minio/stable music-assistant/tap nikitabobko/tap sableclient/sable seunggabi/tap slima4/claude-tui vitobotta/tap warrensbox/tap xykong/tap'.split()
     try:
         with open(tf) as f:
             d = json.load(f)
