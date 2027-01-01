@@ -242,3 +242,4 @@ package-lock.js*
 .config/omniwm/omniwm-config.d.luau
 .config/omniwm/shell/*
 !.config/omniwm/shell/shell.luau
+!.config/omniwm/shell/widgets/
