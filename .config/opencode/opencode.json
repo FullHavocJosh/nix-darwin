@@ -8,7 +8,6 @@
     "edit": true,
     "write": true,
     "bash": true,
-    "webfetch": true,
     "todoread": true,
     "todowrite": true,
     "patch": true
@@ -107,6 +106,7 @@
       "~/.ai/guard/**": "deny"
     },
     "webfetch": "allow",
+    "opencode_api": "ask",
     "websearch": "deny",
     "doom_loop": "ask",
     "external_directory": {
@@ -197,7 +197,8 @@
           "*": "deny",
           "~/.ai/**": "allow",
           "~/.ai/guard/**": "deny"
-        }
+        },
+        "opencode_api": "deny"
       }
     },
     "build": {
@@ -209,8 +210,7 @@
         "list": true,
         "edit": true,
         "write": true,
-        "bash": true,
-        "webfetch": true
+        "bash": true
       },
       "permission": {
         "edit": {
