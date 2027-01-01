@@ -2,9 +2,10 @@
 -- Ported from .config/aerospace/aerospace.toml. Workspace names are numbers so Option+1..9 reach them;
 -- displayName keeps the old names. Hotkeys are not set here: OmniWM defaults apply until chosen.
 local settings: OmniWMSettings = {
+    -- 8 matches the margin macOS Sequoia adds to tiled windows (reported as about 8, not documented by Apple).
     gaps = {
-        size = 16,
-        outer = { left = 16, right = 16, top = 16, bottom = 16 },
+        size = 8,
+        outer = { left = 8, right = 8, top = 8, bottom = 8 },
     },
     -- Focused-window border: Catppuccin Mocha Mauve (#cba6f7) to Blue (#89b4fa). The dark variant falls back to this.
     borders = {
