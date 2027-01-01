@@ -8,7 +8,9 @@ local settings: OmniWMSettings = {
     },
     -- Focused-window border: Catppuccin Mocha Mauve (#cba6f7) to Blue (#89b4fa). The dark variant falls back to this.
     borders = {
-        width = 4,
+        -- Width 1 is the minimum; the glow carries the look and inherits the gradient colours.
+        width = 1,
+        glow = { enabled = true, radius = 16, opacity = 0.7 },
         gradient = {
             enabled = true,
             direction = "topLeftToBottomRight",
