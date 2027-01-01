@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.nixos.keep-awake-while-agents-work</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/nix/store/dv72p0sxzmzm05ng28s33vkq68nsc7hw-keep-awake-while-agents-work</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StartInterval</key>
+	<integer>30</integer>
+</dict>
+</plist>
