@@ -6,6 +6,16 @@ local settings: OmniWMSettings = {
         size = 16,
         outer = { left = 16, right = 16, top = 16, bottom = 16 },
     },
+    -- Focused-window border: Catppuccin Mocha Mauve (#cba6f7) to Blue (#89b4fa). The dark variant falls back to this.
+    borders = {
+        width = 4,
+        gradient = {
+            enabled = true,
+            direction = "topLeftToBottomRight",
+            start = { red = 0.796, green = 0.651, blue = 0.969, alpha = 1 },
+            ["end"] = { red = 0.537, green = 0.706, blue = 0.980, alpha = 1 },
+        },
+    },
     -- Finger counts must not overlap, so only these fit: workspace swipe 3 (horizontal), Overview 4.
     -- Column scrolling is Niri-only and every workspace here is dwindle. Window move and resize have
     -- no free count left. macOS's own 3 and 4 finger gestures are already off in config/defaults.nix.
