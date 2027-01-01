@@ -3,7 +3,7 @@
 // and `tuios integration uninstall opencode` removes it. Put your own plugins
 // beside it instead of editing it.
 // TUIOS_INTEGRATION_ID=opencode
-// TUIOS_INTEGRATION_VERSION=7
+// TUIOS_INTEGRATION_VERSION=9
 //
 // Reports opencode's session state to the tuios pane it runs in, through
 // the daemon's agent-hook-event verb on its socket, or `tuios agent-hook
@@ -39,8 +39,8 @@ import { spawn } from "node:child_process";
 // often empty, and empty when signal aborts the call), or to null when the
 // event has to go through `tuios agent-hook` instead: no socket in the
 // environment, a socket that cannot be reached, or a daemon older than the
-// verb. The two last are remembered, so
-// the events after them go to the process at once. A call that reached the
+// verb. A missing socket or an older daemon sends later events to
+// the process at once. A call that reached the
 // daemon is never sent again, so an event is never reported twice.
 import { connect as tuiosConnect } from "node:net";
 
@@ -117,8 +117,8 @@ function hookViaSocket(harness, payload, limitMs, signal, verb = "agent-hook-eve
       const out = msg && msg.result ? msg.result.stdout : "";
       done(typeof out === "string" ? out : "");
     });
-    sock.on("error", () => {
-      if (!connected) tuiosSocketOff = true;
+    sock.on("error", (err) => {
+      if (!connected && err.code === "ENOENT") tuiosSocketOff = true;
       done(connected ? "" : null);
     });
     sock.on("close", () => done(connected ? "" : null));
@@ -127,7 +127,7 @@ function hookViaSocket(harness, payload, limitMs, signal, verb = "agent-hook-eve
 
 
 const TUIOS = "tuios";
-const ARGS = ["agent-hook", "opencode", "--integration", "7"];
+const ARGS = ["agent-hook", "opencode", "--integration", "9"];
 // The daemon ends a hold within 300 seconds; this only guards against a hook
 // that never exits.
 const HOLD_LIMIT_MS = 310000;
@@ -138,7 +138,7 @@ const children = new Set();
 // The Inbox only offers a request whose call it can show whole.
 const calls = new Map();
 const CALLS_MAX = 256;
-const STATUS_ARGS = ["agent-statusline", "opencode", "--integration", "7"];
+const STATUS_ARGS = ["agent-statusline", "opencode", "--integration", "9"];
 // usage maps a session id to its assistant messages' cost by message id, the
 // model last named, and what was last sent.
 const usage = new Map();

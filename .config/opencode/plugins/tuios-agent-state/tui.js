@@ -1,11 +1,16 @@
 // installed by tuios
 // managed by tuios; `tuios integration install opencode` overwrites this file
 // TUIOS_INTEGRATION_ID=opencode
-// TUIOS_INTEGRATION_VERSION=7
+// TUIOS_INTEGRATION_VERSION=9
 // OpenCode V2 CLI plugin: https://opencode.ai/v2/docs/build/plugins/cli
 
 import { TuiosAgentState } from "../tuios-agent-state.js";
 import { createEffect, createRoot } from "solid-js";
+
+// The terminal can auto-accept a request after it was published by the server.
+// Give it a chance to reply before opening a TUIOS Inbox item.
+const PERMISSION_SETTLE_MS = 500;
+const PERMISSION_CHECK_TIMEOUT_MS = 1000;
 
 export default {
   id: "tuios-agent-state",
@@ -14,15 +19,18 @@ export default {
     let controller = new AbortController();
     let disposed = false;
     const requests = new Map();
+    const clearRequests = () => {
+      for (const { timer } of requests.values()) clearTimeout(timer);
+      requests.clear();
+    };
     // Only this narrow adapter reaches the V2 permission API. V1's raw HTTP
     // fallback must not run against a V2 server.
     const hooks = await TuiosAgentState({
       get signal() { return controller.signal; },
-      client: { permission: { reply: async ({ requestID, ...answer }) => {
-        const sessionID = requests.get(requestID);
+      client: { permission: { reply: async ({ requestID, reply: decision, message }) => {
+        const sessionID = requests.get(requestID)?.sessionID;
         if (!sessionID || disposed) return;
-        requests.delete(requestID);
-        await ctx.client.permission.reply({ sessionID, requestID, ...answer });
+        await ctx.client.permission.reply({ sessionID, requestID, decision, message });
       } } },
     });
     const totals = new Map();
@@ -63,7 +71,7 @@ export default {
         selected = sessionID;
         controller.abort();
         controller = new AbortController();
-        requests.clear();
+        clearRequests();
         if (!sessionID) {
           if (previous) void enqueue(() => {
             if (!disposed && ctx.ui.router.current().type !== "session") {
@@ -86,9 +94,12 @@ export default {
             if (!session || session.parentID) return;
             totals.set(sessionID, { modelID: session.model?.id, cost: session.cost });
             while (totals.size > 64) totals.delete(totals.keys().next().value);
-            await forward("session.created", { sessionID });
+            // A first prompt opens its session while the turn runs. An idle
+            // report there would look like the end of that turn.
+            const running = ctx.data.session.status(sessionID) === "running";
+            if (!running) await forward("session.created", { sessionID });
             await handle("session.usage.updated", { cost: session.cost }, sessionID, session);
-            if (ctx.data.session.status(sessionID) === "running") {
+            if (running) {
               await forward("session.status", { sessionID, status: { type: "busy" } });
             } else if (session.outcome === "failed") {
               await forward("session.error", { sessionID, error: { data: { message: "Session failed" } } });
@@ -112,13 +123,48 @@ export default {
         void enqueue(() => {
           if (!active(sessionID) || ctx.data.session.get(sessionID)?.parentID) return;
           if (ctx.data.session.status(sessionID) !== "running") return;
-          if ([...requests.values()].includes(sessionID)) return;
+          if ([...requests.values()].some((request) => request.sessionID === sessionID)) return;
           if (ctx.data.session.permission.list(sessionID)?.length || ctx.data.session.form.list(sessionID)?.length) return;
           return forward("session.status", { sessionID, status: { type: "busy" } });
         });
       });
       return dispose;
     });
+
+    async function checkPermission(data, request) {
+      const { sessionID } = request;
+      if (!active(sessionID) || requests.get(data.id) !== request) return;
+      // Check the server: a reply can resolve a request before the TUI receives
+      // its event. If the check fails, keep the prompt reachable from the Inbox.
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(PERMISSION_CHECK_TIMEOUT_MS)]);
+      const pending = await Promise.resolve()
+        .then(() => ctx.client.permission.list({ sessionID }, { signal }))
+        .catch(() => undefined);
+      return enqueue(async () => {
+        if (!active(sessionID) || requests.get(data.id) !== request) return;
+        if (pending && !pending.some(({ id }) => id === data.id)) {
+          requests.delete(data.id);
+          return;
+        }
+        request.timer = undefined;
+        const message = data.source?.type === "tool"
+          ? ctx.data.session.message.get(sessionID, data.source.messageID)
+          : undefined;
+        const tool = message?.content?.find((part) => part.type === "tool" && part.id === data.source.id);
+        if (tool && tool.state?.status !== "streaming") {
+          // Keep the tool name and input for the Inbox's whole-call checks.
+          await hooks["tool.execute.before"](
+            { sessionID, callID: data.source.id, tool: tool.name },
+            { args: tool.state?.input },
+          );
+        }
+        await forward("permission.asked", {
+          sessionID, id: data.id, permission: data.action,
+          title: data.message || data.action, always: data.save,
+          tool: { callID: data.source?.id },
+        });
+      });
+    }
 
     async function handle(type, data, sessionID, session) {
       const properties = { sessionID };
@@ -158,39 +204,35 @@ export default {
           break;
         case "session.deleted":
           totals.delete(sessionID);
+          clearRequests();
           await forward(type, properties);
           break;
         case "permission.asked": {
-          if (requests.has(data.id)) {
-            await forward("permission.updated", { ...properties, title: data.message || data.action });
-            break;
+          const current = requests.get(data.id);
+          if (current) {
+            if (current.timer === undefined) {
+              await forward("permission.updated", { ...properties, title: data.message || data.action });
+            }
+            return;
           }
-          requests.set(data.id, sessionID);
-          while (requests.size > 256) requests.delete(requests.keys().next().value);
-          const message = data.source?.type === "tool"
-            ? ctx.data.session.message.get(sessionID, data.source.messageID)
-            : undefined;
-          const tool = message?.content?.find((part) => part.type === "tool" && part.id === data.source.id);
-          if (tool && tool.state?.status !== "streaming") {
-            // Keep V2 tool names/inputs intact: the Inbox offers only calls
-            // its existing whole-call checks understand. Otherwise the
-            // OpenCode permission dialog remains the place to answer.
-            await hooks["tool.execute.before"](
-              { sessionID, callID: data.source.id, tool: tool.name },
-              { args: tool.state?.input },
-            );
+          const request = { sessionID, timer: undefined };
+          request.timer = setTimeout(() => void checkPermission(data, request), PERMISSION_SETTLE_MS);
+          requests.set(data.id, request);
+          if (requests.size > 256) {
+            const oldest = requests.keys().next().value;
+            clearTimeout(requests.get(oldest).timer);
+            requests.delete(oldest);
           }
-          await forward(type, {
-            ...properties, id: data.id, permission: data.action,
-            title: data.message || data.action, always: data.save,
-            tool: { callID: data.source?.id },
-          });
           break;
         }
-        case "permission.replied":
+        case "permission.replied": {
+          const request = requests.get(data.requestID);
+          if (!request) return;
           requests.delete(data.requestID);
-          await forward(type, properties);
+          clearTimeout(request.timer);
+          if (request.timer === undefined) await forward(type, properties);
           break;
+        }
         case "form.created":
           await forward("question.asked", { ...properties, title: data.form.title });
           break;
@@ -206,7 +248,7 @@ export default {
       dispose();
       stop();
       controller.abort();
-      requests.clear();
+      clearRequests();
     };
   },
 };
