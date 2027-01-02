@@ -11,6 +11,9 @@ return {
             },
             workspaceBar = {
                 height = 38,
+                -- Mocha Mantle (#181825) behind the bar: the theme's surface role. The shipped profile sets backgroundOpacity 0.
+                barFill = "surface",
+                backgroundOpacity = 1,
                 -- Empty inactive workspaces leave the bar; Option+workspace still reaches them.
                 hideEmptyWorkspaces = true,
             },
