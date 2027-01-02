@@ -43,7 +43,7 @@ local settings: OmniWMSettings = {
         {
             id = "2870F2F8-9646-4109-9725-7182EBBA96D0",
             name = "2",
-            displayName = "W",
+            displayName = "B",
             layoutType = "dwindle",
             monitorAssignment = { type = "main" },
         },
@@ -224,6 +224,9 @@ local settings: OmniWMSettings = {
             assignToWorkspace = "10",
             layout = "float",
         },
+    },
+    general = {
+        preventSleepEnabled = true,
     },
 }
 return settings
