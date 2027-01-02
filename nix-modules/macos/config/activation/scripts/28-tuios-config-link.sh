@@ -7,8 +7,6 @@
       mv "$tuios_support/config.toml" "$tuios_support/config.toml.bak"
     fi
     ln -sfn "$HOME/.config/tuios/config.toml" "$tuios_support/config.toml"
-    # Run tuios config apply if tuios is on PATH and daemon is running
-    if command -v tuios >/dev/null 2>&1 && tuios info >/dev/null 2>&1; then
-      tuios config apply 2>/dev/null || echo "tuios config apply failed" >&2
-    fi
+    # apply is refused from inside a tuios pane and fails when no daemon runs
+    if command -v tuios >/dev/null 2>&1; then tuios config apply || echo "tuios config apply failed (run it from a terminal outside tuios)" >&2; fi
 
